@@ -30,7 +30,7 @@
     "emailVerified": true,
     "isVerified": true,
     "balanceBdt": 0,
-    "balanceUsd": 30482.89,
+    "balanceUsd": 42618.73,
     "maxWebsites": 999,
     "maxStorageMb": 100,
     "hasClaimedFreeTrial": true,
@@ -40,8 +40,8 @@
     "googleId": "cbfl45Dm70TVmiRs3unHWKGzhGC2",
     "avatar": "/api/store/thumbnails/avatar_user_1790454329125_a498_1790860415728_avatar_user_1790454329125_a498_1790860415069.jpg",
     "password": "",
-    "updatedAt": 1791931480513,
-    "balance": 30482.89
+    "updatedAt": 1796705528994,
+    "balance": 42618.73
   },
   {
     "id": "user_1790504693014_zdxr",
@@ -55,7 +55,7 @@
     "maxStorageMb": 100,
     "planExpiresAt": 1850735511522,
     "balanceBdt": 0,
-    "balanceUsd": 977,
+    "balanceUsd": 1377,
     "isVerified": true,
     "emailVerified": true,
     "avatar": "",
@@ -64,8 +64,8 @@
     "hasClaimedFreeTrial": true,
     "hasClaimedFreePlan": true,
     "freeTrialClaimedAt": "2026-09-29T13:11:51.522Z",
-    "updatedAt": 1791931480295,
-    "balance": 977
+    "updatedAt": 1796705529005,
+    "balance": 1377
   },
   {
     "id": "user_1790505060123_bmdw",
@@ -79,7 +79,7 @@
     "maxStorageMb": 500,
     "planExpiresAt": null,
     "balanceBdt": 0,
-    "balanceUsd": 675500,
+    "balanceUsd": 815600,
     "isVerified": true,
     "emailVerified": true,
     "welcomeDismissed": true,
@@ -87,11 +87,11 @@
     "avatar": "",
     "googleId": "",
     "createdAt": "2026-09-27T10:31:00.123Z",
-    "updatedAt": 1791931480561,
+    "updatedAt": 1796705519872,
     "dismissedNotifications": [
       "test_notif_123"
     ],
-    "balance": 675500,
+    "balance": 815600,
     "clearedAllNotificationsAt": 1791906457458
   },
   {
@@ -125,7 +125,7 @@
     "maxStorageMb": 100,
     "planExpiresAt": 1845583916946,
     "balanceBdt": 0,
-    "balanceUsd": 474.5,
+    "balanceUsd": 674.5,
     "isVerified": true,
     "emailVerified": true,
     "avatar": "https://lh3.googleusercontent.com/a/ACg8ocK69vVNjNnDUnTcXHo7ShEigU5dRCByy6G_z9XaH_gfXnOdlw=s96-c",
@@ -201,11 +201,11 @@
     "email": "mstbegum7858@gmail.com",
     "password": "123456",
     "role": "user",
-    "plan": "free_trial_1m",
-    "maxBots": 1,
+    "plan": "expired",
+    "maxBots": 0,
     "maxWebsites": 2,
     "maxStorageMb": 50,
-    "planExpiresAt": 1793444789611,
+    "planExpiresAt": null,
     "balanceBdt": 200,
     "balanceUsd": 100,
     "isVerified": true,
@@ -377,7 +377,8 @@
     "maxWebsites": 999,
     "maxStorageMb": 500,
     "updatedAt": 1791908976207,
-    "balance": 500
+    "balance": 500,
+    "hasReceivedWelcomeNotification": true
   },
   {
     "id": "user_1790976020096_rgso",
@@ -432,7 +433,7 @@
     "maxWebsites": 2,
     "maxStorageMb": 50,
     "balanceBdt": 0,
-    "balanceUsd": 541.65,
+    "balanceUsd": 549.98,
     "isVerified": true,
     "emailVerified": true,
     "avatar": "https://lh3.googleusercontent.com/a/ACg8ocLvANgNrkkgW58tAm0_NV7Xbs08JU5kdHozaNce9bu3rKL0sQ=s96-c",
@@ -482,13 +483,13 @@
     "name": "sk Rakib",
     "email": "skrakibbd971@gmail.com",
     "role": "user",
-    "plan": "free_trial_1m",
-    "maxBots": 1,
+    "plan": "expired",
+    "maxBots": 0,
     "maxWebsites": 2,
     "maxStorageMb": 50,
-    "planExpiresAt": 1794309796705,
+    "planExpiresAt": null,
     "balanceBdt": 0,
-    "balanceUsd": 405500,
+    "balanceUsd": 506500,
     "isVerified": true,
     "emailVerified": true,
     "avatar": "https://lh3.googleusercontent.com/a/ACg8ocLlU4XdBBZijw1gXPIFwgTNQyda-vOsn51INEw8zf8JaFJUGg=s96-c",
@@ -608,5 +609,97 @@
     "balanceUsd": 0,
     "createdAt": "2026-10-13T23:41:47.994Z",
     "hasReceivedWelcomeNotification": true
+  },
+  {
+    "id": "guest_u13jt072l",
+    "name": "guest",
+    "email": "guest@demo.com",
+    "role": "user",
+    "plan": "free",
+    "balanceUsd": 0.42,
+    "balanceBdt": 0,
+    "maxBots": 1,
+    "emailVerified": true,
+    "isVerified": true,
+    "createdAt": "2026-12-08T04:33:57.354Z",
+    "updatedAt": 1796705695569,
+    "balance": 0.42,
+    "licenseId": "43250",
+    "licenseType": "1 মাসের জন্য কিনেন",
+    "licenseActivatedAt": "2026-11-27T11:11:03.517Z",
+    "licenseExpiry": "2027-04-27T11:11:02.213Z",
+    "licenseMonths": 5,
+    "password": ""
+  },
+  {
+    "balance": 23840,
+    "balanceBdt": 0,
+    "balanceUsd": 23840,
+    "email": "test@app.com",
+    "id": "test_u1",
+    "name": "test",
+    "plan": "free",
+    "role": "user",
+    "updatedAt": 1796706311858
+  },
+  {
+    "balance": 7050,
+    "balanceBdt": 0,
+    "balanceUsd": 7050,
+    "email": "test@demo.com",
+    "id": "test_user_1791847286904",
+    "name": "test",
+    "plan": "free",
+    "role": "user",
+    "updatedAt": 1796706312084
+  },
+  {
+    "balance": 78000,
+    "balanceBdt": 0,
+    "balanceUsd": 78000,
+    "email": "user@app.com",
+    "id": "user_1791895972762",
+    "name": "user",
+    "plan": "free",
+    "role": "user",
+    "updatedAt": 1796706311907
+  },
+  {
+    "id": "sCoDHqKIcVaSIlNkNepr4VxRMuy2",
+    "email": "toyoburrahman570@gmail.com",
+    "name": "toyoburrahman570",
+    "balanceUsd": 0.84,
+    "balanceBdt": 0,
+    "role": "user",
+    "plan": "free",
+    "createdAt": null,
+    "licenseId": "70322771",
+    "licenses": [
+      {
+        "months": 5,
+        "price": 50,
+        "activatedAt": "2026-11-28T12:37:31.138Z",
+        "planName": "1 মাসের জন্য কিনেন",
+        "expiry": "2027-04-28T12:37:30.227Z",
+        "orderId": "WaQiozWWTvKz9M6dX2aQ",
+        "licenseId": "6729290"
+      },
+      {
+        "activatedAt": "2026-11-28T12:40:10.936Z",
+        "price": 50,
+        "months": 5,
+        "planName": "1 মাসের জন্য কিনেন",
+        "orderId": "l0a76bv5AkHdcuMbf2pG",
+        "licenseId": "70322771",
+        "expiry": "2027-04-28T12:40:09.275Z"
+      }
+    ],
+    "phone": "01304104492",
+    "licenseExpiry": "2027-04-28T12:40:09.275Z",
+    "licenseMonths": 5,
+    "licenseActivatedAt": "2026-11-28T12:40:10.936Z",
+    "balance": 0.84,
+    "licenseType": "1 মাসের জন্য কিনেন",
+    "updatedAt": 1796706312040
   }
 ]

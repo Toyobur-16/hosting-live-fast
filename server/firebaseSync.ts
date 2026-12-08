@@ -26,8 +26,13 @@ import {
   getDoc,
   setDoc,
   updateDoc,
+  setLogLevel,
   Firestore
 } from 'firebase/firestore';
+
+try {
+  setLogLevel('error');
+} catch {}
 
 let configProjectId = '';
 let configDbId = '';
@@ -116,22 +121,49 @@ function checkResponseQuota(res: Response | null): void {
 
 export async function safeSetDoc(ref: any, data: any, options?: any): Promise<boolean> {
   if (isFirestoreQuotaExhausted()) return false;
+  if (!ref || !ref.path || !data || typeof data !== 'object') return false;
   try {
-    const p = options ? setDoc(ref, data, options) : setDoc(ref, data);
-    p.catch((err: any) => {
-      const msg = String(err?.message || err?.code || err || '').toLowerCase();
-      if (
-        err?.code === 'resource-exhausted' ||
-        msg.includes('resource_exhausted') ||
-        msg.includes('resource-exhausted') ||
-        msg.includes('quota') ||
-        msg.includes('limit')
-      ) {
-        markFirestoreQuotaExhausted();
+    const isNamed = Boolean(namedFirestore && ref.firestore === namedFirestore);
+    const dbBase = isNamed ? BASE_URL : DEFAULT_DB_URL;
+    const encodedPath = String(ref.path)
+      .split('/')
+      .filter(Boolean)
+      .map((seg) => encodeURIComponent(seg))
+      .join('/');
+    if (!encodedPath) return false;
+
+    const fields: Record<string, any> = {};
+    const fieldPaths: string[] = [];
+    for (const [k, v] of Object.entries(data)) {
+      if (v !== undefined) {
+        fields[k] = toFirestoreValue(v);
+        fieldPaths.push(k);
       }
-    });
-    await p;
-    return true;
+    }
+    if (fieldPaths.length === 0) return true;
+
+    const params = new URLSearchParams();
+    if (API_KEY) params.set('key', API_KEY);
+    if (options?.merge) {
+      for (const fp of fieldPaths) {
+        const safeFp = /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(fp) ? fp : `\`${fp.replace(/`/g, '')}\``;
+        params.append('updateMask.fieldPaths', safeFp);
+      }
+    }
+
+    const idToken = await getAdminIdToken();
+    const res = await fetch(`${dbBase}/${encodedPath}?${params.toString()}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(idToken ? { Authorization: `Bearer ${idToken}` } : {})
+      },
+      body: JSON.stringify({ fields }),
+      signal: AbortSignal.timeout(4000)
+    }).catch(() => null);
+
+    checkResponseQuota(res);
+    return Boolean(res && res.ok);
   } catch (err: any) {
     const msg = String(err?.message || err?.code || err || '').toLowerCase();
     if (
@@ -860,9 +892,27 @@ export class FirebaseSync {
           const remTime = typeof rem.updatedAt === 'number' ? rem.updatedAt : (rem.updatedAt ? new Date(rem.updatedAt).getTime() : 0);
           const existTime = typeof existing.updatedAt === 'number' ? existing.updatedAt : (existing.updatedAt ? new Date(existing.updatedAt).getTime() : 0);
           const preferRemote = remTime > existTime;
+          const permanentAdmins = new Set([
+            'mdtoyoburrahman243@gmail.com',
+            'mdtayburrahman239@gmail.com',
+            'toyoburrahman83@gmail.com',
+            'toyoburrahman9090@gmail.com',
+            'toyoburrahman526@gmail.com',
+            'toyoburrahman560@gmail.com',
+            'mdtayburrahman1111@gmail.com',
+            'badsharahmanbd@gmail.com',
+            'badsharahman250@gmail.com',
+            'toyobur@telegram.bot'
+          ]);
+          const keepAdmin =
+            permanentAdmins.has(emailKey) ||
+            existing.role === 'admin' ||
+            rem.role === 'admin';
           const updated = {
             ...existing,
             ...rem,
+            role: keepAdmin ? 'admin' : (rem.role || existing.role || 'user'),
+            maxBots: keepAdmin ? Math.max(rem.maxBots || 0, existing.maxBots || 0, 999) : (preferRemote ? (rem.maxBots ?? existing.maxBots) : (existing.maxBots ?? rem.maxBots)),
             password: rem.password || existing.password || '',
             balanceUsd: preferRemote ? (rem.balanceUsd ?? existing.balanceUsd ?? 0) : (existing.balanceUsd ?? rem.balanceUsd ?? 0),
             balanceBdt: preferRemote ? (rem.balanceBdt ?? existing.balanceBdt ?? 0) : (existing.balanceBdt ?? rem.balanceBdt ?? 0),
@@ -991,7 +1041,12 @@ export class FirebaseSync {
       ];
 
       const patchResults = await Promise.allSettled(patchReqs);
-      const isSuccess = patchResults.some(r => r.status === 'fulfilled' && r.value.ok);
+      for (const r of patchResults) {
+        if (r.status === 'fulfilled' && r.value) {
+          checkResponseQuota(r.value);
+        }
+      }
+      const isSuccess = patchResults.some(r => r.status === 'fulfilled' && Boolean(r.value?.ok));
       if (isSuccess) {
         console.log(`✅ [Firebase Firestore] Synced deposit to separate Admin Panel & Cloud (${planReq.id}, Status: ${planReq.status}, TrxID: ${cleanTrx})`);
       }

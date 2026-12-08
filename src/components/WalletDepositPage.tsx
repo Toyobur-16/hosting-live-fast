@@ -6,6 +6,7 @@ import {
   ImageIcon, Trash2, Eye, X
 } from 'lucide-react';
 import { AuthUser, PaymentSettings, PlanRequest } from '../types';
+import { checkIsAdmin } from '../utils/adminCheck';
 import { db, doc, setDoc } from '../lib/firebase';
 
 interface WalletDepositPageProps {
@@ -229,8 +230,9 @@ export const WalletDepositPage: React.FC<WalletDepositPageProps> = ({
     }
   };
 
+  const isAdmin = checkIsAdmin(user);
   const hasActivePlan = Boolean(
-    user && (user.role === 'admin' || (user.plan && user.plan !== 'free' && user.plan !== 'none' && user.plan !== 'expired' && (!user.planExpiresAt || user.planExpiresAt > Date.now())))
+    user && (isAdmin || (user.plan && user.plan !== 'free' && user.plan !== 'none' && user.plan !== 'expired' && (!user.planExpiresAt || user.planExpiresAt > Date.now())))
   );
 
   return (
@@ -283,7 +285,7 @@ export const WalletDepositPage: React.FC<WalletDepositPageProps> = ({
               <span className={`font-bold px-2 py-0.5 rounded text-[11px] ${
                 hasActivePlan ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'
               }`}>
-                {hasActivePlan ? (user?.role === 'admin' ? 'এডমিন আনলিমিটেড' : `${user?.plan}`) : (lang === 'bn' ? 'কোনো সক্রিয় প্লান নেই' : 'No Active Plan')}
+                {hasActivePlan ? (isAdmin ? 'এডমিন আনলিমিটেড' : `${user?.plan}`) : (lang === 'bn' ? 'কোনো সক্রিয় প্লান নেই' : 'No Active Plan')}
               </span>
             </div>
 

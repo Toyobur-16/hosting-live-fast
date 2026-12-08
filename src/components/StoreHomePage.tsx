@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { StoreBanner, AuthUser, SiteSettings } from '../types';
 import { normalizeLogoUrl } from '../utils/logoUrl';
+import { checkIsAdmin } from '../utils/adminCheck';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
 interface AnnouncementItem {
@@ -78,7 +79,7 @@ export function StoreHomePage({
   onOpenAiPromptModal
 }: StoreHomePageProps) {
   const { isDownloaded } = usePWAInstall();
-  const isAdmin = Boolean(user && (user.role === 'admin' || user.email === 'toyoburrahman9090@gmail.com'));
+  const isAdmin = checkIsAdmin(user);
   const [banners, setBanners] = useState<StoreBanner[]>([]);
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
   const [currentBannerIndex, setCurrentBannerIndex] = useState(0);

@@ -5,6 +5,7 @@ import {
   CreditCard, ChevronRight, ShoppingCart, X, AlertTriangle, Play, Film
 } from 'lucide-react';
 import { HostingPlan, AuthUser, FreeTrialSettings, SiteSettings } from '../types';
+import { checkIsAdmin } from '../utils/adminCheck';
 import { HostingTutorialSection } from './HostingTutorialSection';
 
 interface PlansPageProps {
@@ -213,8 +214,9 @@ export const PlansPage: React.FC<PlansPageProps> = ({
     }
   };
 
+  const isAdmin = checkIsAdmin(user);
   const hasActivePlan = Boolean(
-    user && (user.role === 'admin' || (user.plan && user.plan !== 'free' && user.plan !== 'none' && user.plan !== 'expired' && (!user.planExpiresAt || user.planExpiresAt > Date.now())))
+    user && (isAdmin || (user.plan && user.plan !== 'free' && user.plan !== 'none' && user.plan !== 'expired' && (!user.planExpiresAt || user.planExpiresAt > Date.now())))
   );
 
   return (
@@ -267,7 +269,7 @@ export const PlansPage: React.FC<PlansPageProps> = ({
               <span className={`font-bold px-2 py-0.5 rounded text-[11px] ${
                 hasActivePlan ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'
               }`}>
-                {hasActivePlan ? (user?.role === 'admin' ? 'এডমিন আনলিমিটেড' : `${user?.plan}`) : (lang === 'bn' ? 'কোনো প্লান নেই' : 'No Plan')}
+                {hasActivePlan ? (isAdmin ? 'এডমিন আনলিমিটেড' : `${user?.plan}`) : (lang === 'bn' ? 'কোনো প্লান নেই' : 'No Plan')}
               </span>
             </div>
 

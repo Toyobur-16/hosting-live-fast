@@ -1759,17 +1759,7 @@ function getAuthUser(req: express.Request): any | null {
           saveSessions(sessions);
           return enrichUserWithPlanAndRole(user);
         } else {
-          const isAdmin =
-            payload.email &&
-            (payload.email.toLowerCase() === 'mdtayburrahman239@gmail.com' ||
-              payload.email.toLowerCase() === 'toyoburrahman83@gmail.com' ||
-              payload.email.toLowerCase() === 'toyoburrahman9090@gmail.com' ||
-              payload.email.toLowerCase() === 'toyoburrahman526@gmail.com' ||
-              payload.email.toLowerCase() === 'toyoburrahman560@gmail.com' ||
-              payload.email.toLowerCase() === 'mdtayburrahman1111@gmail.com' ||
-              payload.email.toLowerCase() === 'badsharahmanbd@gmail.com' ||
-              payload.email.toLowerCase() === 'badsharahman250@gmail.com' ||
-              payload.email.toLowerCase() === 'toyobur@telegram.bot');
+          const isAdmin = isUserAdmin({ email: payload.email });
           user = {
             id: payload.userId,
             name: payload.name || (payload.email ? payload.email.split('@')[0] : 'User'),
@@ -2460,16 +2450,7 @@ app.get('/site/:slug*', (req, res) => {
 
 // Helper to build a default verified account record
 function buildVerifiedUserRecord(cleanEmail: string, name?: string, password?: string) {
-  const isAdmin =
-    cleanEmail === 'mdtayburrahman239@gmail.com' ||
-    cleanEmail === 'toyoburrahman560@gmail.com' ||
-    cleanEmail === 'mdtayburrahman1111@gmail.com' ||
-    cleanEmail === 'badsharahmanbd@gmail.com' ||
-    cleanEmail === 'badsharahman250@gmail.com' ||
-    cleanEmail === 'toyoburrahman9090@gmail.com' ||
-    cleanEmail === 'toyoburrahman526@gmail.com' ||
-    cleanEmail === 'toyoburrahman83@gmail.com' ||
-    cleanEmail === 'toyobur@telegram.bot';
+  const isAdmin = isUserAdmin({ email: cleanEmail });
 
   return {
     id: `user_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
@@ -2670,7 +2651,7 @@ app.all('/api/auth/activate-account', async (req, res) => {
 
     if (!user && pendingData) {
       const newId = `user_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-      const isSpecialAdmin = email === 'badsharahman250@gmail.com' || email === 'badsharahmanbd@gmail.com';
+      const isSpecialAdmin = isUserAdmin({ email });
       user = {
         id: newId,
         name: (pendingData.name || email.split('@')[0]).trim(),
@@ -2694,7 +2675,7 @@ app.all('/api/auth/activate-account', async (req, res) => {
       saveAccounts(accounts);
     } else if (verified) {
       const newId = `user_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-      const isSpecialAdmin = email === 'badsharahman250@gmail.com' || email === 'badsharahmanbd@gmail.com';
+      const isSpecialAdmin = isUserAdmin({ email });
       user = {
         id: newId,
         name: email.split('@')[0],
@@ -2836,7 +2817,7 @@ app.post('/api/auth/send-verification-code', async (req, res) => {
 
     if (!user) {
       const newId = `user_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-      const isSpecialAdmin = cleanEmail === 'badsharahman250@gmail.com' || cleanEmail === 'badsharahmanbd@gmail.com';
+      const isSpecialAdmin = isUserAdmin({ email: cleanEmail });
       user = {
         id: newId,
         name: (name || cleanEmail.split('@')[0]).trim(),
@@ -6788,7 +6769,9 @@ app.post('/api/admin/users/:id/update-plan', (req, res) => {
 
   if (plan) targetUser.plan = plan;
   if (maxBots !== undefined) targetUser.maxBots = parseInt(maxBots, 10);
-  if (role) targetUser.role = role;
+  if (role) {
+    targetUser.role = isUserAdmin({ email: targetUser.email }) ? 'admin' : role;
+  }
   if (durationDays !== undefined) {
     const days = parseInt(durationDays, 10);
     if (days > 0) {

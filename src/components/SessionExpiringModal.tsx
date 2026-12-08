@@ -9,6 +9,7 @@ import {
   User as UserIcon 
 } from 'lucide-react';
 import { AuthUser } from '../types';
+import { checkIsAdmin } from '../utils/adminCheck';
 
 interface SessionExpiringModalProps {
   isOpen: boolean;
@@ -168,7 +169,7 @@ export const SessionExpiringModal: React.FC<SessionExpiringModalProps> = ({
                 <span className="font-semibold text-slate-800 dark:text-slate-200">{user.name || user.email}</span>
                 <span className="text-slate-400 dark:text-slate-500 ml-1.5">({user.email})</span>
               </div>
-              {user.role === 'admin' && (
+              {checkIsAdmin(user) && (
                 <span className="px-1.5 py-0.5 rounded text-[10px] bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300 font-medium">
                   Admin
                 </span>

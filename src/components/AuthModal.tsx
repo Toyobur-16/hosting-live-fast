@@ -440,13 +440,23 @@ export const AuthModal = ({
       }
     }
 
-    // 2. Try Google Identity Services (runs securely on accounts.google.com, never hits NXDOMAIN)
+    // 2. Try Google Identity Services (only when identity-credentials-get / FedCM is allowed in this frame)
     try {
-      const g = (typeof window !== 'undefined' ? (window as any).google : null);
+      const inIframe = typeof window !== 'undefined' && window.self !== window.top;
+      const docAny = typeof document !== 'undefined' ? (document as any) : null;
+      const allowsIdentityCreds =
+        typeof docAny?.featurePolicy?.allowsFeature === 'function'
+          ? Boolean(docAny.featurePolicy.allowsFeature('identity-credentials-get'))
+          : typeof docAny?.permissionsPolicy?.allowsFeature === 'function'
+            ? Boolean(docAny.permissionsPolicy.allowsFeature('identity-credentials-get'))
+            : !inIframe;
+
+      const g = typeof window !== 'undefined' ? (window as any).google : null;
       const clientId = firebaseAppletConfig.oAuthClientId || '880032238370-l6ncvlqchfoqk5jkpk4kbgin69gbcte4.apps.googleusercontent.com';
-      if (g?.accounts?.id && clientId) {
+      if (allowsIdentityCreds && g?.accounts?.id && clientId) {
         g.accounts.id.initialize({
           client_id: clientId,
+          use_fedcm_for_prompt: false,
           callback: async (response: any) => {
             if (response?.credential) {
               await handleAuthenticateWithGoogleCredential(response.credential);
@@ -784,7 +794,8 @@ export const AuthModal = ({
             </div>
           </form>
         ) : (
-          /* 2. REGISTRATION & LOGIN FORM */
+          <>
+          {/* 2. REGISTRATION & LOGIN FORM */}
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Full Name Field (Register Mode Only) */}
             {isRegister && (
@@ -981,9 +992,10 @@ export const AuthModal = ({
                 </p>
               )}
             </div>
+          </form>
 
-            {/* Google Sign-In Divider & Button */}
-            <div className="pt-3 border-t border-[#1f2d48] space-y-3">
+          {/* Google Sign-In Divider & Button (outside login/register form to avoid nested forms) */}
+          <div className="mt-4 pt-3 border-t border-[#1f2d48] space-y-3">
               <div className="relative flex py-0.5 items-center">
                 <div className="flex-grow border-t border-[#1f2d48]"></div>
                 <span className="flex-shrink mx-3 text-[11px] text-slate-400 font-medium">
@@ -1058,8 +1070,8 @@ export const AuthModal = ({
                   )}
                 </button>
               )}
-            </div>
-          </form>
+          </div>
+          </>
         )}
       </div>
     </div>

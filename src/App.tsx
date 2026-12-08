@@ -371,8 +371,11 @@ export default function App() {
       }
       const data = await res.json();
       if ((data.authenticated || data.success) && data.user) {
-        setCurrentUser(data.user);
-        localStorage.setItem('bot_auth_user', JSON.stringify(data.user));
+        const normalizedUser = checkIsAdmin(data.user)
+          ? { ...data.user, role: 'admin', maxBots: Math.max(data.user.maxBots || 0, 999) }
+          : data.user;
+        setCurrentUser(normalizedUser);
+        localStorage.setItem('bot_auth_user', JSON.stringify(normalizedUser));
       } else {
         localStorage.removeItem('bot_auth_token');
         localStorage.removeItem('bot_auth_user');
@@ -388,7 +391,10 @@ export default function App() {
         if (stored) {
           const parsed = JSON.parse(stored);
           if (parsed && parsed.id) {
-            setCurrentUser(parsed);
+            const normalizedUser = checkIsAdmin(parsed)
+              ? { ...parsed, role: 'admin', maxBots: Math.max(parsed.maxBots || 0, 999) }
+              : parsed;
+            setCurrentUser(normalizedUser);
           }
         }
       } catch {}
@@ -404,7 +410,7 @@ export default function App() {
   }, []);
 
   const fetchAdminOverview = async () => {
-    if (currentUser?.role !== 'admin') return;
+    if (!checkIsAdmin(currentUser)) return;
     try {
       const res = await authFetch('/api/admin/overview');
       if (res.ok) {
@@ -415,7 +421,7 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (currentUser?.role === 'admin') {
+    if (checkIsAdmin(currentUser)) {
       fetchAdminOverview();
       const interval = setInterval(fetchAdminOverview, 15000);
       return () => clearInterval(interval);
@@ -621,6 +627,10 @@ export default function App() {
 
         if (hasChanged) {
           const merged = { ...prev, ...cloudData, balanceUsd: targetBalUsd, balance: targetBalUsd };
+          if (checkIsAdmin(merged) || checkIsAdmin(prev)) {
+            merged.role = 'admin';
+            merged.maxBots = Math.max(merged.maxBots || 0, 999);
+          }
           try {
             localStorage.setItem('bot_auth_user', JSON.stringify(merged));
           } catch {}

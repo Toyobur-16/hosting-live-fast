@@ -29,6 +29,7 @@ import {
   Link as LinkIcon
 } from 'lucide-react';
 import { HostedWebsite, AuthUser } from '../types';
+import { checkIsAdmin } from '../utils/adminCheck';
 import { HostingTutorialSection } from './HostingTutorialSection';
 
 interface WebsitesPageProps {
@@ -532,7 +533,7 @@ export const WebsitesPage: React.FC<WebsitesPageProps> = ({
     return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
   };
 
-  const maxWebsites = user?.maxWebsites || (user?.role === 'admin' ? 999 : 2);
+  const maxWebsites = user?.maxWebsites || (checkIsAdmin(user) ? 999 : 2);
   const totalStorageBytes = websites.reduce((acc, curr) => acc + (curr.storageBytes || 0), 0);
   const activeCount = websites.filter((w) => w.status === 'online').length;
 
