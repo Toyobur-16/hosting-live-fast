@@ -88,6 +88,15 @@ export default defineConfig(() => {
     },
     build: {
       chunkSizeWarningLimit: 2500,
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'vendor-react': ['react', 'react-dom'],
+            'vendor-firebase': ['firebase/app', 'firebase/auth', 'firebase/firestore'],
+            'vendor-ui': ['lucide-react', 'motion'],
+          },
+        },
+      },
     },
     server: {
       port: 3000,
