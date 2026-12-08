@@ -278,6 +278,17 @@ export function updateSiteLogoImages(logoBuffer: Buffer, contentType = 'image/pn
 export function updateApkIconOnly(iconBuffer: Buffer, contentType = 'image/png'): { success: boolean; sizeBytes: number; fileName: string; downloadUrl: string } {
   setActiveApkIconBuffer(iconBuffer, contentType);
   const publicDir = path.join(process.cwd(), 'public');
+  const existing512Path = path.join(publicDir, 'pwa-512x512.png');
+  let iconChanged = true;
+  try {
+    if (fs.existsSync(existing512Path)) {
+      const existingBuf = fs.readFileSync(existing512Path);
+      if (existingBuf.equals(iconBuffer)) {
+        iconChanged = false;
+      }
+    }
+  } catch {}
+
   const filesToUpdate = [
     'pwa-192x192.png',
     'pwa-512x512.png',
@@ -312,10 +323,12 @@ export function updateApkIconOnly(iconBuffer: Buffer, contentType = 'image/png')
 
   let sizeBytes = 5242880;
   try {
-    const newApkPath = generateDefaultApk(true);
+    const newApkPath = generateDefaultApk(iconChanged);
     const stats = fs.statSync(newApkPath);
     sizeBytes = stats.size;
-    console.log(`✅ Android APK package re-generated with new APK icon (${stats.size} bytes)!`);
+    if (iconChanged) {
+      console.log(`✅ Android APK package re-generated with new APK icon (${stats.size} bytes)!`);
+    }
   } catch (err: any) {
     console.warn('generateDefaultApk notice:', err.message);
   }

@@ -3,15 +3,24 @@ import express from 'express';
 import path from 'path';
 import fs from 'fs';
 import dns from 'dns';
+import net from 'net';
 try {
   if (typeof (dns as any).setDefaultResultOrder === 'function') {
     (dns as any).setDefaultResultOrder('ipv4first');
   }
+  if (typeof (net as any).setDefaultAutoSelectFamily === 'function') {
+    (net as any).setDefaultAutoSelectFamily(false);
+  }
 } catch (e) {}
+process.on('uncaughtException', (err) => {
+  console.warn('[Server SafeGuard] Uncaught exception:', err?.message || err);
+});
+process.on('unhandledRejection', (reason: any) => {
+  console.warn('[Server SafeGuard] Unhandled rejection:', reason?.message || reason);
+});
 import crypto from 'crypto';
 import AdmZip from 'adm-zip';
 import { spawn, exec, execSync } from 'child_process';
-import { createServer as createViteServer } from 'vite';
 import {
   sendEmailAlert,
   sendDepositProcessedAlert,
@@ -906,23 +915,28 @@ function runPipInstall(args: string, cwd?: string, timeout = 90000): void {
   }
 }
 
-// Background environment verification ensuring pip and core libraries are ready when bots are hosted
+// Lazy Python environment check (non-blocking at boot so HTTP port binds immediately on Render/Cloud Run)
+let pythonDepsChecked = false;
 function ensurePythonBotDependencies() {
-  ensurePipInstalled();
-  exec('python3 -c "import httpx, pyotp, telebot, telegram, aiogram, requests"', (err) => {
-    if (err) {
-      console.log('Installing core Python bot dependencies (python-telegram-bot, pyTelegramBotAPI, httpx[http2], pyotp, requests)...');
-      exec('python3 -m pip install --break-system-packages --no-cache-dir "python-telegram-bot[all]" pyTelegramBotAPI "httpx[http2]" pyotp aiogram requests aiohttp pillow beautifulsoup4 pydantic pytz schedule', (instErr) => {
-        if (!instErr) {
-          console.log('✅ Core Python bot libraries ready!');
-        } else {
-          console.warn('⚠️ Pip package installation notice:', instErr.message);
-        }
-      });
-    }
+  if (pythonDepsChecked) return;
+  pythonDepsChecked = true;
+  exec('python3 --version', { timeout: 5000 }, (pyErr) => {
+    if (pyErr) return;
+    exec('python3 -c "import httpx, pyotp, telebot, telegram, aiogram, requests"', { timeout: 8000 }, (err) => {
+      if (err) {
+        if (!ensurePipInstalled()) return;
+        console.log('Installing core Python bot dependencies (python-telegram-bot, pyTelegramBotAPI, httpx[http2], pyotp, requests)...');
+        exec('python3 -m pip install --break-system-packages --no-cache-dir "python-telegram-bot[all]" pyTelegramBotAPI "httpx[http2]" pyotp aiogram requests aiohttp pillow beautifulsoup4 pydantic pytz schedule', { timeout: 120000 }, (instErr) => {
+          if (!instErr) {
+            console.log('✅ Core Python bot libraries ready!');
+          } else {
+            console.warn('⚠️ Pip package installation notice:', instErr.message);
+          }
+        });
+      }
+    });
   });
 }
-ensurePythonBotDependencies();
 
 function appendLog(botId: string, level: 'info' | 'warn' | 'error', message: string) {
   if (!botLogs.has(botId)) {
@@ -2012,7 +2026,10 @@ function launchBotProcess(bot: any): boolean {
     } catch {}
   }
 
+  ensurePythonBotDependencies();
+
   try {
+    let spawnErrored = false;
     const child = spawn('python3', [entry], {
       cwd: botDir,
       env
@@ -2123,8 +2140,8 @@ function launchBotProcess(bot: any): boolean {
       appendLog(bot.id, code === 0 ? 'info' : 'error', `Process exited with code ${code}`);
       runningProcesses.delete(bot.id);
 
-      // Auto-Recovery on unexpected crash
-      if (code !== 0 && bot.autoRestart !== false) {
+      // Auto-Recovery on unexpected crash (skip if python3 binary itself failed to spawn)
+      if (!spawnErrored && code !== 0 && bot.autoRestart !== false) {
         const now = Date.now();
         const entry = botRestartAttempts.get(bot.id) || { count: 0, firstAttempt: now };
         if (now - entry.firstAttempt > 60000) {
@@ -2159,6 +2176,7 @@ function launchBotProcess(bot: any): boolean {
     });
 
     child.on('error', (err: Error) => {
+      spawnErrored = true;
       appendLog(bot.id, 'error', `Process spawn error: ${err.message}`);
     });
 
@@ -10370,6 +10388,7 @@ async function start() {
 
   const isProd = process.env.NODE_ENV === 'production' || process.argv[1]?.includes('dist') || !fs.existsSync(path.join(process.cwd(), 'src', 'main.tsx'));
   if (!isProd) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa'
@@ -10377,9 +10396,18 @@ async function start() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath));
+    const distIndex = path.join(distPath, 'index.html');
+    if (fs.existsSync(distPath)) {
+      app.use(express.static(distPath));
+    }
     app.get('*', (req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+      if (req.path.startsWith('/api/')) {
+        return res.status(404).json({ error: 'API endpoint not found' });
+      }
+      if (fs.existsSync(distIndex)) {
+        return res.sendFile(distIndex);
+      }
+      return res.status(200).send('<!doctype html><html><body><h1>Hosting Live Fast</h1><p>Server is running. Please run npm run build to generate frontend assets.</p></body></html>');
     });
   }
 
@@ -10733,13 +10761,6 @@ async function initSiteConfigSync() {
       }
     }, 10 * 60 * 1000);
   });
-}
-
-// Ensure Cloud SMTP Relay Worker starts immediately on module load
-try {
-  startCloudSmtpRelayWorker();
-} catch (err) {
-  console.warn('Initial worker startup error:', err);
 }
 
 start();
