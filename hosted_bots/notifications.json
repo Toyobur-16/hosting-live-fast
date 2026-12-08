@@ -1,5 +1,186 @@
 [
   {
+    "id": "notif_1796706701173_c0s8",
+    "userId": "user_1791717766299_ze6k",
+    "userEmail": "skrakibbd971@gmail.com",
+    "type": "plan_expired",
+    "title": "⚠️ আপনার ফ্রি/পেইড প্ল্যানের মেয়াদ শেষ হয়েছে - বট সাময়িক বন্ধ রয়েছে",
+    "message": "আপনার ফ্রি প্ল্যানটি বন্ধ হয়ে গেছে। একটি প্ল্যান কিনুন, আপনার আগের বট সাথে সাথে লাইভ হয়ে যাবে!",
+    "createdAt": "2026-12-08T05:11:41.173Z",
+    "read": false
+  },
+  {
+    "id": "notif_1796706674060_5wuh",
+    "userId": "test_user_1791847286904",
+    "userEmail": "test@demo.com",
+    "type": "deposit_approved",
+    "title": "hosting live fast: ডিপোজিট নিশ্চিতকরণ ($1000 USD)",
+    "message": "প্রিয় test,\n\nআপনার ডিপোজিট সফলভাবে অনুমোদিত হয়েছে!\n\nট্রানজেকশন তথ্য:\n- রেজিস্টার্ড ইমেইল: test@demo.com\n- পেমেন্ট মেথড: Binance Pay\n- পরিমাণ: $1000 USD\n- Transaction ID: 453768\n- প্রেরক আইডি: N/A\n- বর্তমান ওয়ালেট ব্যালেন্স: $8200.00 USD\n- স্ট্যাটাস: অনুমোদিত (Approved)\n\nআপনার একাউন্টে ব্যালেন্স যুক্ত হয়েছে। এখনই লগইন করে হোস্টিং প্ল্যান কিনতে পারেন অথবা বট ডিপ্লয় করতে পারেন।\n\nধন্যবাদ,\nhosting live fast টিম\n২৪/৭ নিরবচ্ছিন্ন ক্লাউড হোস্টিং সেবা\nhttps://hostinglivefast.cloud",
+    "createdAt": "2026-12-08T05:11:14.060Z",
+    "read": false
+  },
+  {
+    "id": "notif_1796706674045_uvqm",
+    "userId": "test_user_1791847286904",
+    "type": "deposit_approved",
+    "title": "✅ ডিপোজিট অনুমোদিত হয়েছে",
+    "message": "আপনার $1000 USD ডিপোজিট (Binance Pay, TrxID: 453768) অ্যাডমিন প্যানেল থেকে অনুমোদিত হয়েছে এবং ওয়ালেটে যুক্ত হয়েছে!",
+    "createdAt": "2026-12-08T05:11:14.045Z",
+    "read": false
+  },
+  {
+    "id": "notif_1796706674016_6r4e",
+    "userId": "sCoDHqKIcVaSIlNkNepr4VxRMuy2",
+    "userEmail": "toyoburrahman570@gmail.com",
+    "type": "deposit_approved",
+    "title": "hosting live fast: ডিপোজিট নিশ্চিতকরণ ($0.42 USD)",
+    "message": "প্রিয় toyoburrahman570,\n\nআপনার ডিপোজিট সফলভাবে অনুমোদিত হয়েছে!\n\nট্রানজেকশন তথ্য:\n- রেজিস্টার্ড ইমেইল: toyoburrahman570@gmail.com\n- পেমেন্ট মেথড: Baksh\n- পরিমাণ: $0.42 USD\n- Transaction ID: HGSLSK9992\n- প্রেরক আইডি: N/A\n- বর্তমান ওয়ালেট ব্যালেন্স: $1.68 USD\n- স্ট্যাটাস: অনুমোদিত (Approved)\n\nআপনার একাউন্টে ব্যালেন্স যুক্ত হয়েছে। এখনই লগইন করে হোস্টিং প্ল্যান কিনতে পারেন অথবা বট ডিপ্লয় করতে পারেন।\n\nধন্যবাদ,\nhosting live fast টিম\n২৪/৭ নিরবচ্ছিন্ন ক্লাউড হোস্টিং সেবা\nhttps://hostinglivefast.cloud",
+    "createdAt": "2026-12-08T05:11:14.016Z",
+    "read": false
+  },
+  {
+    "id": "notif_1796706674004_6gx7",
+    "userId": "sCoDHqKIcVaSIlNkNepr4VxRMuy2",
+    "type": "deposit_approved",
+    "title": "✅ ডিপোজিট অনুমোদিত হয়েছে",
+    "message": "আপনার $0.42 USD ডিপোজিট (Baksh, TrxID: HGSLSK9992) অ্যাডমিন প্যানেল থেকে অনুমোদিত হয়েছে এবং ওয়ালেটে যুক্ত হয়েছে!",
+    "createdAt": "2026-12-08T05:11:14.004Z",
+    "read": false
+  },
+  {
+    "id": "notif_1796706673856_nn1o",
+    "userId": "user_1791895972762",
+    "userEmail": "user@app.com",
+    "type": "deposit_approved",
+    "title": "hosting live fast: ডিপোজিট নিশ্চিতকরণ ($1000 USD)",
+    "message": "প্রিয় user,\n\nআপনার ডিপোজিট সফলভাবে অনুমোদিত হয়েছে!\n\nট্রানজেকশন তথ্য:\n- রেজিস্টার্ড ইমেইল: user@app.com\n- পেমেন্ট মেথড: Binance Pay / UID\n- পরিমাণ: $1000 USD\n- Transaction ID: HJDHOO\n- প্রেরক আইডি: user@app.com\n- বর্তমান ওয়ালেট ব্যালেন্স: $79000.00 USD\n- স্ট্যাটাস: অনুমোদিত (Approved)\n\nআপনার একাউন্টে ব্যালেন্স যুক্ত হয়েছে। এখনই লগইন করে হোস্টিং প্ল্যান কিনতে পারেন অথবা বট ডিপ্লয় করতে পারেন।\n\nধন্যবাদ,\nhosting live fast টিম\n২৪/৭ নিরবচ্ছিন্ন ক্লাউড হোস্টিং সেবা\nhttps://hostinglivefast.cloud",
+    "createdAt": "2026-12-08T05:11:13.856Z",
+    "read": false
+  },
+  {
+    "id": "notif_1796706673839_cve5",
+    "userId": "user_1791895972762",
+    "type": "deposit_approved",
+    "title": "✅ ডিপোজিট অনুমোদিত হয়েছে",
+    "message": "আপনার $1000 USD ডিপোজিট (Binance Pay / UID, TrxID: HJDHOO) অ্যাডমিন প্যানেল থেকে অনুমোদিত হয়েছে এবং ওয়ালেটে যুক্ত হয়েছে!",
+    "createdAt": "2026-12-08T05:11:13.839Z",
+    "read": false
+  },
+  {
+    "id": "notif_1796706673804_hykg",
+    "userId": "test_u1",
+    "userEmail": "test@app.com",
+    "type": "deposit_approved",
+    "title": "hosting live fast: ডিপোজিট নিশ্চিতকরণ ($300 USD)",
+    "message": "প্রিয় test,\n\nআপনার ডিপোজিট সফলভাবে অনুমোদিত হয়েছে!\n\nট্রানজেকশন তথ্য:\n- রেজিস্টার্ড ইমেইল: test@app.com\n- পেমেন্ট মেথড: Nagad\n- পরিমাণ: $300 USD\n- Transaction ID: NAG98765432\n- প্রেরক আইডি: test@app.com\n- বর্তমান ওয়ালেট ব্যালেন্স: $24650.00 USD\n- স্ট্যাটাস: অনুমোদিত (Approved)\n\nআপনার একাউন্টে ব্যালেন্স যুক্ত হয়েছে। এখনই লগইন করে হোস্টিং প্ল্যান কিনতে পারেন অথবা বট ডিপ্লয় করতে পারেন।\n\nধন্যবাদ,\nhosting live fast টিম\n২৪/৭ নিরবচ্ছিন্ন ক্লাউড হোস্টিং সেবা\nhttps://hostinglivefast.cloud",
+    "createdAt": "2026-12-08T05:11:13.804Z",
+    "read": false
+  },
+  {
+    "id": "notif_1796706673788_7e9s",
+    "userId": "test_u1",
+    "type": "deposit_approved",
+    "title": "✅ ডিপোজিট অনুমোদিত হয়েছে",
+    "message": "আপনার $300 USD ডিপোজিট (Nagad, TrxID: NAG98765432) অ্যাডমিন প্যানেল থেকে অনুমোদিত হয়েছে এবং ওয়ালেটে যুক্ত হয়েছে!",
+    "createdAt": "2026-12-08T05:11:13.788Z",
+    "read": false
+  },
+  {
+    "id": "notif_1796706673755_6lat",
+    "userId": "test_u1",
+    "userEmail": "test@app.com",
+    "type": "deposit_approved",
+    "title": "hosting live fast: ডিপোজিট নিশ্চিতকরণ ($500 USD)",
+    "message": "প্রিয় test,\n\nআপনার ডিপোজিট সফলভাবে অনুমোদিত হয়েছে!\n\nট্রানজেকশন তথ্য:\n- রেজিস্টার্ড ইমেইল: test@app.com\n- পেমেন্ট মেথড: bKash\n- পরিমাণ: $500 USD\n- Transaction ID: BKA12345678\n- প্রেরক আইডি: test@app.com\n- বর্তমান ওয়ালেট ব্যালেন্স: $24350.00 USD\n- স্ট্যাটাস: অনুমোদিত (Approved)\n\nআপনার একাউন্টে ব্যালেন্স যুক্ত হয়েছে। এখনই লগইন করে হোস্টিং প্ল্যান কিনতে পারেন অথবা বট ডিপ্লয় করতে পারেন।\n\nধন্যবাদ,\nhosting live fast টিম\n২৪/৭ নিরবচ্ছিন্ন ক্লাউড হোস্টিং সেবা\nhttps://hostinglivefast.cloud",
+    "createdAt": "2026-12-08T05:11:13.755Z",
+    "read": false
+  },
+  {
+    "id": "notif_1796706673742_2j9n",
+    "userId": "test_u1",
+    "type": "deposit_approved",
+    "title": "✅ ডিপোজিট অনুমোদিত হয়েছে",
+    "message": "আপনার $500 USD ডিপোজিট (bKash, TrxID: BKA12345678) অ্যাডমিন প্যানেল থেকে অনুমোদিত হয়েছে এবং ওয়ালেটে যুক্ত হয়েছে!",
+    "createdAt": "2026-12-08T05:11:13.742Z",
+    "read": false
+  },
+  {
+    "id": "notif_1796706673713_xqpk",
+    "userId": "test_u1",
+    "userEmail": "test@app.com",
+    "type": "deposit_approved",
+    "title": "hosting live fast: ডিপোজিট নিশ্চিতকরণ ($10 USD)",
+    "message": "প্রিয় test,\n\nআপনার ডিপোজিট সফলভাবে অনুমোদিত হয়েছে!\n\nট্রানজেকশন তথ্য:\n- রেজিস্টার্ড ইমেইল: test@app.com\n- পেমেন্ট মেথড: Binance Pay / UID\n- পরিমাণ: $10 USD\n- Transaction ID: BN922593999TEST\n- প্রেরক আইডি: test@app.com\n- বর্তমান ওয়ালেট ব্যালেন্স: $23850.00 USD\n- স্ট্যাটাস: অনুমোদিত (Approved)\n\nআপনার একাউন্টে ব্যালেন্স যুক্ত হয়েছে। এখনই লগইন করে হোস্টিং প্ল্যান কিনতে পারেন অথবা বট ডিপ্লয় করতে পারেন।\n\nধন্যবাদ,\nhosting live fast টিম\n২৪/৭ নিরবচ্ছিন্ন ক্লাউড হোস্টিং সেবা\nhttps://hostinglivefast.cloud",
+    "createdAt": "2026-12-08T05:11:13.713Z",
+    "read": false
+  },
+  {
+    "id": "notif_1796706673699_vbzd",
+    "userId": "test_u1",
+    "type": "deposit_approved",
+    "title": "✅ ডিপোজিট অনুমোদিত হয়েছে",
+    "message": "আপনার $10 USD ডিপোজিট (Binance Pay / UID, TrxID: BN922593999TEST) অ্যাডমিন প্যানেল থেকে অনুমোদিত হয়েছে এবং ওয়ালেটে যুক্ত হয়েছে!",
+    "createdAt": "2026-12-08T05:11:13.699Z",
+    "read": false
+  },
+  {
+    "id": "notif_1796706673628_39bf",
+    "userId": "sCoDHqKIcVaSIlNkNepr4VxRMuy2",
+    "userEmail": "toyoburrahman570@gmail.com",
+    "type": "deposit_approved",
+    "title": "hosting live fast: ডিপোজিট নিশ্চিতকরণ ($0.42 USD)",
+    "message": "প্রিয় toyoburrahman570,\n\nআপনার ডিপোজিট সফলভাবে অনুমোদিত হয়েছে!\n\nট্রানজেকশন তথ্য:\n- রেজিস্টার্ড ইমেইল: toyoburrahman570@gmail.com\n- পেমেন্ট মেথড: Baksh\n- পরিমাণ: $0.42 USD\n- Transaction ID: 4466DHHS\n- প্রেরক আইডি: N/A\n- বর্তমান ওয়ালেট ব্যালেন্স: $1.26 USD\n- স্ট্যাটাস: অনুমোদিত (Approved)\n\nআপনার একাউন্টে ব্যালেন্স যুক্ত হয়েছে। এখনই লগইন করে হোস্টিং প্ল্যান কিনতে পারেন অথবা বট ডিপ্লয় করতে পারেন।\n\nধন্যবাদ,\nhosting live fast টিম\n২৪/৭ নিরবচ্ছিন্ন ক্লাউড হোস্টিং সেবা\nhttps://hostinglivefast.cloud",
+    "createdAt": "2026-12-08T05:11:13.628Z",
+    "read": false
+  },
+  {
+    "id": "notif_1796706673611_5p2s",
+    "userId": "sCoDHqKIcVaSIlNkNepr4VxRMuy2",
+    "type": "deposit_approved",
+    "title": "✅ ডিপোজিট অনুমোদিত হয়েছে",
+    "message": "আপনার $0.42 USD ডিপোজিট (Baksh, TrxID: 4466DHHS) অ্যাডমিন প্যানেল থেকে অনুমোদিত হয়েছে এবং ওয়ালেটে যুক্ত হয়েছে!",
+    "createdAt": "2026-12-08T05:11:13.611Z",
+    "read": false
+  },
+  {
+    "id": "notif_1796706673561_e0e3",
+    "userId": "test_user_1791847286904",
+    "userEmail": "test@demo.com",
+    "type": "deposit_approved",
+    "title": "hosting live fast: ডিপোজিট নিশ্চিতকরণ ($50 USD)",
+    "message": "প্রিয় test,\n\nআপনার ডিপোজিট সফলভাবে অনুমোদিত হয়েছে!\n\nট্রানজেকশন তথ্য:\n- রেজিস্টার্ড ইমেইল: test@demo.com\n- পেমেন্ট মেথড: হজ্ঝ\n- পরিমাণ: $50 USD\n- Transaction ID: JJHHJ\n- প্রেরক আইডি: N/A\n- বর্তমান ওয়ালেট ব্যালেন্স: $7200.00 USD\n- স্ট্যাটাস: অনুমোদিত (Approved)\n\nআপনার একাউন্টে ব্যালেন্স যুক্ত হয়েছে। এখনই লগইন করে হোস্টিং প্ল্যান কিনতে পারেন অথবা বট ডিপ্লয় করতে পারেন।\n\nধন্যবাদ,\nhosting live fast টিম\n২৪/৭ নিরবচ্ছিন্ন ক্লাউড হোস্টিং সেবা\nhttps://hostinglivefast.cloud",
+    "createdAt": "2026-12-08T05:11:13.561Z",
+    "read": false
+  },
+  {
+    "id": "notif_1796706673545_2s90",
+    "userId": "test_user_1791847286904",
+    "type": "deposit_approved",
+    "title": "✅ ডিপোজিট অনুমোদিত হয়েছে",
+    "message": "আপনার $50 USD ডিপোজিট (হজ্ঝ, TrxID: JJHHJ) অ্যাডমিন প্যানেল থেকে অনুমোদিত হয়েছে এবং ওয়ালেটে যুক্ত হয়েছে!",
+    "createdAt": "2026-12-08T05:11:13.545Z",
+    "read": false
+  },
+  {
+    "id": "notif_1796706673498_izkz",
+    "userId": "test_user_1791847286904",
+    "userEmail": "test@demo.com",
+    "type": "deposit_approved",
+    "title": "hosting live fast: ডিপোজিট নিশ্চিতকরণ ($100 USD)",
+    "message": "প্রিয় test,\n\nআপনার ডিপোজিট সফলভাবে অনুমোদিত হয়েছে!\n\nট্রানজেকশন তথ্য:\n- রেজিস্টার্ড ইমেইল: test@demo.com\n- পেমেন্ট মেথড: Binance Pay\n- পরিমাণ: $100 USD\n- Transaction ID: 6544888\n- প্রেরক আইডি: N/A\n- বর্তমান ওয়ালেট ব্যালেন্স: $7150.00 USD\n- স্ট্যাটাস: অনুমোদিত (Approved)\n\nআপনার একাউন্টে ব্যালেন্স যুক্ত হয়েছে। এখনই লগইন করে হোস্টিং প্ল্যান কিনতে পারেন অথবা বট ডিপ্লয় করতে পারেন।\n\nধন্যবাদ,\nhosting live fast টিম\n২৪/৭ নিরবচ্ছিন্ন ক্লাউড হোস্টিং সেবা\nhttps://hostinglivefast.cloud",
+    "createdAt": "2026-12-08T05:11:13.498Z",
+    "read": false
+  },
+  {
+    "id": "notif_1796706673479_z4yf",
+    "userId": "test_user_1791847286904",
+    "type": "deposit_approved",
+    "title": "✅ ডিপোজিট অনুমোদিত হয়েছে",
+    "message": "আপনার $100 USD ডিপোজিট (Binance Pay, TrxID: 6544888) অ্যাডমিন প্যানেল থেকে অনুমোদিত হয়েছে এবং ওয়ালেটে যুক্ত হয়েছে!",
+    "createdAt": "2026-12-08T05:11:13.479Z",
+    "read": false
+  },
+  {
     "id": "welcome_user_1790971859180_9cmau",
     "userId": "user_1790971859180_9cmau",
     "userEmail": "toyoburrahman560@gmail.com",
@@ -4572,197 +4753,6 @@
     "title": "✅ ডিপোজিট অনুমোদিত হয়েছে",
     "message": "আপনার $500 USD ডিপোজিট (bKash, TrxID: BKA12345678) অ্যাডমিন প্যানেল থেকে অনুমোদিত হয়েছে এবং ওয়ালেটে যুক্ত হয়েছে!",
     "createdAt": "2026-10-13T22:54:48.392Z",
-    "read": false
-  },
-  {
-    "id": "notif_1791932088108_mepo",
-    "userId": "test_u1",
-    "userEmail": "test@app.com",
-    "type": "deposit_approved",
-    "title": "hosting live fast: ডিপোজিট নিশ্চিতকরণ ($10 USD)",
-    "message": "প্রিয় test,\n\nআপনার ডিপোজিট সফলভাবে অনুমোদিত হয়েছে!\n\nট্রানজেকশন তথ্য:\n- রেজিস্টার্ড ইমেইল: test@app.com\n- পেমেন্ট মেথড: Binance Pay / UID\n- পরিমাণ: $10 USD\n- Transaction ID: BN922593999TEST\n- প্রেরক আইডি: test@app.com\n- বর্তমান ওয়ালেট ব্যালেন্স: $22740.00 USD\n- স্ট্যাটাস: অনুমোদিত (Approved)\n\nআপনার একাউন্টে ব্যালেন্স যুক্ত হয়েছে। এখনই লগইন করে হোস্টিং প্ল্যান কিনতে পারেন অথবা বট ডিপ্লয় করতে পারেন।\n\nধন্যবাদ,\nhosting live fast টিম\n২৪/৭ নিরবচ্ছিন্ন ক্লাউড হোস্টিং সেবা\nhttps://hostinglivefast.cloud",
-    "createdAt": "2026-10-13T22:54:48.108Z",
-    "read": false
-  },
-  {
-    "id": "notif_1791932088087_ahf5",
-    "userId": "test_u1",
-    "type": "deposit_approved",
-    "title": "✅ ডিপোজিট অনুমোদিত হয়েছে",
-    "message": "আপনার $10 USD ডিপোজিট (Binance Pay / UID, TrxID: BN922593999TEST) অ্যাডমিন প্যানেল থেকে অনুমোদিত হয়েছে এবং ওয়ালেটে যুক্ত হয়েছে!",
-    "createdAt": "2026-10-13T22:54:48.087Z",
-    "read": false
-  },
-  {
-    "id": "notif_1791932087750_hozj",
-    "userId": "test_user_1791847286904",
-    "userEmail": "test@demo.com",
-    "type": "deposit_approved",
-    "title": "hosting live fast: ডিপোজিট নিশ্চিতকরণ ($50 USD)",
-    "message": "প্রিয় test,\n\nআপনার ডিপোজিট সফলভাবে অনুমোদিত হয়েছে!\n\nট্রানজেকশন তথ্য:\n- রেজিস্টার্ড ইমেইল: test@demo.com\n- পেমেন্ট মেথড: হজ্ঝ\n- পরিমাণ: $50 USD\n- Transaction ID: JJHHJ\n- প্রেরক আইডি: N/A\n- বর্তমান ওয়ালেট ব্যালেন্স: $3850.00 USD\n- স্ট্যাটাস: অনুমোদিত (Approved)\n\nআপনার একাউন্টে ব্যালেন্স যুক্ত হয়েছে। এখনই লগইন করে হোস্টিং প্ল্যান কিনতে পারেন অথবা বট ডিপ্লয় করতে পারেন।\n\nধন্যবাদ,\nhosting live fast টিম\n২৪/৭ নিরবচ্ছিন্ন ক্লাউড হোস্টিং সেবা\nhttps://hostinglivefast.cloud",
-    "createdAt": "2026-10-13T22:54:47.750Z",
-    "read": false
-  },
-  {
-    "id": "notif_1791932087715_i4tx",
-    "userId": "test_user_1791847286904",
-    "type": "deposit_approved",
-    "title": "✅ ডিপোজিট অনুমোদিত হয়েছে",
-    "message": "আপনার $50 USD ডিপোজিট (হজ্ঝ, TrxID: JJHHJ) অ্যাডমিন প্যানেল থেকে অনুমোদিত হয়েছে এবং ওয়ালেটে যুক্ত হয়েছে!",
-    "createdAt": "2026-10-13T22:54:47.715Z",
-    "read": false
-  },
-  {
-    "id": "notif_1791932087416_xpek",
-    "userId": "test_user_1791847286904",
-    "userEmail": "test@demo.com",
-    "type": "deposit_approved",
-    "title": "hosting live fast: ডিপোজিট নিশ্চিতকরণ ($50 USD)",
-    "message": "প্রিয় test,\n\nআপনার ডিপোজিট সফলভাবে অনুমোদিত হয়েছে!\n\nট্রানজেকশন তথ্য:\n- রেজিস্টার্ড ইমেইল: test@demo.com\n- পেমেন্ট মেথড: হজ্ঝ\n- পরিমাণ: $50 USD\n- Transaction ID: JJHHJ\n- প্রেরক আইডি: N/A\n- বর্তমান ওয়ালেট ব্যালেন্স: $3850.00 USD\n- স্ট্যাটাস: অনুমোদিত (Approved)\n\nআপনার একাউন্টে ব্যালেন্স যুক্ত হয়েছে। এখনই লগইন করে হোস্টিং প্ল্যান কিনতে পারেন অথবা বট ডিপ্লয় করতে পারেন।\n\nধন্যবাদ,\nhosting live fast টিম\n২৪/৭ নিরবচ্ছিন্ন ক্লাউড হোস্টিং সেবা\nhttps://hostinglivefast.cloud",
-    "createdAt": "2026-10-13T22:54:47.416Z",
-    "read": false
-  },
-  {
-    "id": "notif_1791932087402_yo4i",
-    "userId": "test_user_1791847286904",
-    "type": "deposit_approved",
-    "title": "✅ ডিপোজিট অনুমোদিত হয়েছে",
-    "message": "আপনার $50 USD ডিপোজিট (হজ্ঝ, TrxID: JJHHJ) অ্যাডমিন প্যানেল থেকে অনুমোদিত হয়েছে এবং ওয়ালেটে যুক্ত হয়েছে!",
-    "createdAt": "2026-10-13T22:54:47.402Z",
-    "read": false
-  },
-  {
-    "id": "welcome_user_1791932014025_lu0qn",
-    "userId": "user_1791932014025_lu0qn",
-    "userEmail": "test_reg_verify_2026@gmail.com",
-    "type": "welcome",
-    "title": "🎉 স্বাগতম Test User! হোস্টিংলাইভফাস্টে আপনাকে অভিনন্দন",
-    "message": "প্রিয় Test User,\n\nhosting-live-fast প্ল্যাটফর্মে আপনাকে আন্তরিক স্বাগতম! আমাদের সাথে যুক্ত হওয়ার জন্য অসংখ্য ধন্যবাদ।\n\n⚡ আমাদের প্ল্যাটফর্মের বিশেষ সুবিধা ও সেবাসমূহ:\n• ২৪/৭ ক্লাউড টেলিগ্রাম বট হোস্টিং (Python & Node.js ১০০% কার্যকর)\n• ওয়েবসাইট ও ওয়েব অ্যাপ্লিকেশন হোস্টিং\n• নতুন সকল ইউজারের জন্য ১ মাসের ফ্রি ট্রায়াল সুবিধা\n• বিকাশ, নগদ ও বাইন্যান্স পে দিয়ে তাৎক্ষণিক ওয়ালেট রিচার্জ\n• অটো ক্র্যাশ রিস্টার্ট ও লাইভ কনসোল মনিটরিং ব্যবস্থা\n• ২৪/৭ হেল্পডেস্ক ও হোয়াটসঅ্যাপ অ্যাডমিন সাপোর্ট\n\n🚀 শুরু করতে 'Plans' পেজে গিয়ে আপনার ফ্রি ট্রায়াল সক্রিয় করুন অথবা সরাসরি বট ডিপ্লয় করুন। কোনো সমস্যায় সাপোর্ট সেন্টারে যোগাযোগ করুন। শুভকামনা!",
-    "createdAt": "2026-10-13T22:53:34.042Z",
-    "read": false
-  },
-  {
-    "id": "notif_1791931987305_hq73",
-    "userId": "user_1791895972762",
-    "userEmail": "user@app.com",
-    "type": "deposit_approved",
-    "title": "hosting live fast: ডিপোজিট নিশ্চিতকরণ ($1000 USD)",
-    "message": "প্রিয় user,\n\nআপনার ডিপোজিট সফলভাবে অনুমোদিত হয়েছে!\n\nট্রানজেকশন তথ্য:\n- রেজিস্টার্ড ইমেইল: user@app.com\n- পেমেন্ট মেথড: Binance Pay / UID\n- পরিমাণ: $1000 USD\n- Transaction ID: HJDHOO\n- প্রেরক আইডি: user@app.com\n- বর্তমান ওয়ালেট ব্যালেন্স: $77000.00 USD\n- স্ট্যাটাস: অনুমোদিত (Approved)\n\nআপনার একাউন্টে ব্যালেন্স যুক্ত হয়েছে। এখনই লগইন করে হোস্টিং প্ল্যান কিনতে পারেন অথবা বট ডিপ্লয় করতে পারেন।\n\nধন্যবাদ,\nhosting live fast টিম\n২৪/৭ নিরবচ্ছিন্ন ক্লাউড হোস্টিং সেবা\nhttps://hostinglivefast.cloud",
-    "createdAt": "2026-10-13T22:53:07.305Z",
-    "read": false
-  },
-  {
-    "id": "notif_1791931987289_bacf",
-    "userId": "user_1791895972762",
-    "type": "deposit_approved",
-    "title": "✅ ডিপোজিট অনুমোদিত হয়েছে",
-    "message": "আপনার $1000 USD ডিপোজিট (Binance Pay / UID, TrxID: HJDHOO) অ্যাডমিন প্যানেল থেকে অনুমোদিত হয়েছে এবং ওয়ালেটে যুক্ত হয়েছে!",
-    "createdAt": "2026-10-13T22:53:07.289Z",
-    "read": false
-  },
-  {
-    "id": "notif_1791931986887_mfvh",
-    "userId": "user_1791895972762",
-    "userEmail": "user@app.com",
-    "type": "deposit_approved",
-    "title": "hosting live fast: ডিপোজিট নিশ্চিতকরণ ($1000 USD)",
-    "message": "প্রিয় user,\n\nআপনার ডিপোজিট সফলভাবে অনুমোদিত হয়েছে!\n\nট্রানজেকশন তথ্য:\n- রেজিস্টার্ড ইমেইল: user@app.com\n- পেমেন্ট মেথড: Binance Pay / UID\n- পরিমাণ: $1000 USD\n- Transaction ID: HJDHOO\n- প্রেরক আইডি: user@app.com\n- বর্তমান ওয়ালেট ব্যালেন্স: $77000.00 USD\n- স্ট্যাটাস: অনুমোদিত (Approved)\n\nআপনার একাউন্টে ব্যালেন্স যুক্ত হয়েছে। এখনই লগইন করে হোস্টিং প্ল্যান কিনতে পারেন অথবা বট ডিপ্লয় করতে পারেন।\n\nধন্যবাদ,\nhosting live fast টিম\n২৪/৭ নিরবচ্ছিন্ন ক্লাউড হোস্টিং সেবা\nhttps://hostinglivefast.cloud",
-    "createdAt": "2026-10-13T22:53:06.887Z",
-    "read": false
-  },
-  {
-    "id": "notif_1791931986858_x605",
-    "userId": "user_1791895972762",
-    "type": "deposit_approved",
-    "title": "✅ ডিপোজিট অনুমোদিত হয়েছে",
-    "message": "আপনার $1000 USD ডিপোজিট (Binance Pay / UID, TrxID: HJDHOO) অ্যাডমিন প্যানেল থেকে অনুমোদিত হয়েছে এবং ওয়ালেটে যুক্ত হয়েছে!",
-    "createdAt": "2026-10-13T22:53:06.858Z",
-    "read": false
-  },
-  {
-    "id": "notif_1791931986504_irj4",
-    "userId": "test_u1",
-    "userEmail": "test@app.com",
-    "type": "deposit_approved",
-    "title": "hosting live fast: ডিপোজিট নিশ্চিতকরণ ($300 USD)",
-    "message": "প্রিয় test,\n\nআপনার ডিপোজিট সফলভাবে অনুমোদিত হয়েছে!\n\nট্রানজেকশন তথ্য:\n- রেজিস্টার্ড ইমেইল: test@app.com\n- পেমেন্ট মেথড: Nagad\n- পরিমাণ: $300 USD\n- Transaction ID: NAG98765432\n- প্রেরক আইডি: test@app.com\n- বর্তমান ওয়ালেট ব্যালেন্স: $23030.00 USD\n- স্ট্যাটাস: অনুমোদিত (Approved)\n\nআপনার একাউন্টে ব্যালেন্স যুক্ত হয়েছে। এখনই লগইন করে হোস্টিং প্ল্যান কিনতে পারেন অথবা বট ডিপ্লয় করতে পারেন।\n\nধন্যবাদ,\nhosting live fast টিম\n২৪/৭ নিরবচ্ছিন্ন ক্লাউড হোস্টিং সেবা\nhttps://hostinglivefast.cloud",
-    "createdAt": "2026-10-13T22:53:06.504Z",
-    "read": false
-  },
-  {
-    "id": "notif_1791931986490_y5rv",
-    "userId": "test_u1",
-    "type": "deposit_approved",
-    "title": "✅ ডিপোজিট অনুমোদিত হয়েছে",
-    "message": "আপনার $300 USD ডিপোজিট (Nagad, TrxID: NAG98765432) অ্যাডমিন প্যানেল থেকে অনুমোদিত হয়েছে এবং ওয়ালেটে যুক্ত হয়েছে!",
-    "createdAt": "2026-10-13T22:53:06.490Z",
-    "read": false
-  },
-  {
-    "id": "notif_1791931986247_3wzv",
-    "userId": "test_u1",
-    "userEmail": "test@app.com",
-    "type": "deposit_approved",
-    "title": "hosting live fast: ডিপোজিট নিশ্চিতকরণ ($500 USD)",
-    "message": "প্রিয় test,\n\nআপনার ডিপোজিট সফলভাবে অনুমোদিত হয়েছে!\n\nট্রানজেকশন তথ্য:\n- রেজিস্টার্ড ইমেইল: test@app.com\n- পেমেন্ট মেথড: bKash\n- পরিমাণ: $500 USD\n- Transaction ID: BKA12345678\n- প্রেরক আইডি: test@app.com\n- বর্তমান ওয়ালেট ব্যালেন্স: $23230.00 USD\n- স্ট্যাটাস: অনুমোদিত (Approved)\n\nআপনার একাউন্টে ব্যালেন্স যুক্ত হয়েছে। এখনই লগইন করে হোস্টিং প্ল্যান কিনতে পারেন অথবা বট ডিপ্লয় করতে পারেন।\n\nধন্যবাদ,\nhosting live fast টিম\n২৪/৭ নিরবচ্ছিন্ন ক্লাউড হোস্টিং সেবা\nhttps://hostinglivefast.cloud",
-    "createdAt": "2026-10-13T22:53:06.247Z",
-    "read": false
-  },
-  {
-    "id": "notif_1791931986207_0f5m",
-    "userId": "test_u1",
-    "type": "deposit_approved",
-    "title": "✅ ডিপোজিট অনুমোদিত হয়েছে",
-    "message": "আপনার $500 USD ডিপোজিট (bKash, TrxID: BKA12345678) অ্যাডমিন প্যানেল থেকে অনুমোদিত হয়েছে এবং ওয়ালেটে যুক্ত হয়েছে!",
-    "createdAt": "2026-10-13T22:53:06.207Z",
-    "read": false
-  },
-  {
-    "id": "notif_1791931985908_qq4n",
-    "userId": "test_u1",
-    "userEmail": "test@app.com",
-    "type": "deposit_approved",
-    "title": "hosting live fast: ডিপোজিট নিশ্চিতকরণ ($10 USD)",
-    "message": "প্রিয় test,\n\nআপনার ডিপোজিট সফলভাবে অনুমোদিত হয়েছে!\n\nট্রানজেকশন তথ্য:\n- রেজিস্টার্ড ইমেইল: test@app.com\n- পেমেন্ট মেথড: Binance Pay / UID\n- পরিমাণ: $10 USD\n- Transaction ID: BN922593999TEST\n- প্রেরক আইডি: test@app.com\n- বর্তমান ওয়ালেট ব্যালেন্স: $22740.00 USD\n- স্ট্যাটাস: অনুমোদিত (Approved)\n\nআপনার একাউন্টে ব্যালেন্স যুক্ত হয়েছে। এখনই লগইন করে হোস্টিং প্ল্যান কিনতে পারেন অথবা বট ডিপ্লয় করতে পারেন।\n\nধন্যবাদ,\nhosting live fast টিম\n২৪/৭ নিরবচ্ছিন্ন ক্লাউড হোস্টিং সেবা\nhttps://hostinglivefast.cloud",
-    "createdAt": "2026-10-13T22:53:05.908Z",
-    "read": false
-  },
-  {
-    "id": "notif_1791931985875_fwnw",
-    "userId": "test_u1",
-    "type": "deposit_approved",
-    "title": "✅ ডিপোজিট অনুমোদিত হয়েছে",
-    "message": "আপনার $10 USD ডিপোজিট (Binance Pay / UID, TrxID: BN922593999TEST) অ্যাডমিন প্যানেল থেকে অনুমোদিত হয়েছে এবং ওয়ালেটে যুক্ত হয়েছে!",
-    "createdAt": "2026-10-13T22:53:05.875Z",
-    "read": false
-  },
-  {
-    "id": "notif_1791931985500_uuj2",
-    "userId": "test_u1",
-    "userEmail": "test@app.com",
-    "type": "deposit_approved",
-    "title": "hosting live fast: ডিপোজিট নিশ্চিতকরণ ($300 USD)",
-    "message": "প্রিয় test,\n\nআপনার ডিপোজিট সফলভাবে অনুমোদিত হয়েছে!\n\nট্রানজেকশন তথ্য:\n- রেজিস্টার্ড ইমেইল: test@app.com\n- পেমেন্ট মেথড: Nagad\n- পরিমাণ: $300 USD\n- Transaction ID: NAG98765432\n- প্রেরক আইডি: test@app.com\n- বর্তমান ওয়ালেট ব্যালেন্স: $23030.00 USD\n- স্ট্যাটাস: অনুমোদিত (Approved)\n\nআপনার একাউন্টে ব্যালেন্স যুক্ত হয়েছে। এখনই লগইন করে হোস্টিং প্ল্যান কিনতে পারেন অথবা বট ডিপ্লয় করতে পারেন।\n\nধন্যবাদ,\nhosting live fast টিম\n২৪/৭ নিরবচ্ছিন্ন ক্লাউড হোস্টিং সেবা\nhttps://hostinglivefast.cloud",
-    "createdAt": "2026-10-13T22:53:05.500Z",
-    "read": false
-  },
-  {
-    "id": "notif_1791931985482_ey42",
-    "userId": "test_u1",
-    "type": "deposit_approved",
-    "title": "✅ ডিপোজিট অনুমোদিত হয়েছে",
-    "message": "আপনার $300 USD ডিপোজিট (Nagad, TrxID: NAG98765432) অ্যাডমিন প্যানেল থেকে অনুমোদিত হয়েছে এবং ওয়ালেটে যুক্ত হয়েছে!",
-    "createdAt": "2026-10-13T22:53:05.482Z",
-    "read": false
-  },
-  {
-    "id": "notif_1791931985195_cwp8",
-    "userId": "test_u1",
-    "userEmail": "test@app.com",
-    "type": "deposit_approved",
-    "title": "hosting live fast: ডিপোজিট নিশ্চিতকরণ ($500 USD)",
-    "message": "প্রিয় test,\n\nআপনার ডিপোজিট সফলভাবে অনুমোদিত হয়েছে!\n\nট্রানজেকশন তথ্য:\n- রেজিস্টার্ড ইমেইল: test@app.com\n- পেমেন্ট মেথড: bKash\n- পরিমাণ: $500 USD\n- Transaction ID: BKA12345678\n- প্রেরক আইডি: test@app.com\n- বর্তমান ওয়ালেট ব্যালেন্স: $23230.00 USD\n- স্ট্যাটাস: অনুমোদিত (Approved)\n\nআপনার একাউন্টে ব্যালেন্স যুক্ত হয়েছে। এখনই লগইন করে হোস্টিং প্ল্যান কিনতে পারেন অথবা বট ডিপ্লয় করতে পারেন।\n\nধন্যবাদ,\nhosting live fast টিম\n২৪/৭ নিরবচ্ছিন্ন ক্লাউড হোস্টিং সেবা\nhttps://hostinglivefast.cloud",
-    "createdAt": "2026-10-13T22:53:05.195Z",
     "read": false
   }
 ]

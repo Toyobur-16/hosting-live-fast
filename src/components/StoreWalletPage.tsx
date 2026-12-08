@@ -30,7 +30,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { AuthUser, PaymentSettings, DepositRequest, BinancePayOrder, CustomDepositMethod } from '../types';
-import { db, defaultDb, doc, setDoc, collection, query, where, onSnapshot } from '../lib/firebase';
+import { db, defaultDb, doc, setDoc, collection, query, where, limit, onSnapshot } from '../lib/firebase';
 import { DepositStorePage } from './DepositStorePage';
 
 interface StoreWalletPageProps {
@@ -128,7 +128,7 @@ export function StoreWalletPage({
     const unsubs: Array<() => void> = [];
     if (user?.id) {
       try {
-        const q1 = query(collection(defaultDb, 'deposits'), where('userId', '==', user.id));
+        const q1 = query(collection(defaultDb, 'deposits'), where('userId', '==', user.id), limit(50));
         unsubs.push(
           onSnapshot(q1, () => {
             fetchUserRequests();
@@ -137,7 +137,7 @@ export function StoreWalletPage({
         );
 
         if (db !== defaultDb) {
-          const q2 = query(collection(db, 'plan_requests'), where('userId', '==', user.id));
+          const q2 = query(collection(db, 'plan_requests'), where('userId', '==', user.id), limit(50));
           unsubs.push(
             onSnapshot(q2, () => {
               fetchUserRequests();

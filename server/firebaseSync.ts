@@ -7,12 +7,18 @@ import path from 'path';
 import zlib from 'zlib';
 import crypto from 'crypto';
 import dns from 'dns';
+import net from 'net';
 import AdmZip from 'adm-zip';
 
-// Enforce IPv4 priority globally to eliminate ENETUNREACH in containers lacking IPv6 routes
+// Enforce IPv4 priority globally to eliminate ENETUNREACH / Happy-Eyeballs timeouts in containers lacking IPv6 routes
 if (typeof (dns as any).setDefaultResultOrder === 'function') {
   try {
     (dns as any).setDefaultResultOrder('ipv4first');
+  } catch (e) {}
+}
+if (typeof (net as any).setDefaultAutoSelectFamily === 'function') {
+  try {
+    (net as any).setDefaultAutoSelectFamily(false);
   } catch (e) {}
 }
 
@@ -117,6 +123,24 @@ function checkResponseQuota(res: Response | null): void {
   if (res.status === 429 || res.status === 403) {
     markFirestoreQuotaExhausted();
   }
+}
+
+async function safeCloudFetch(url: string, init: RequestInit = {}, retries = 1, timeoutMs = 5000): Promise<Response | null> {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(url, {
+        ...init,
+        signal: init.signal || AbortSignal.timeout(timeoutMs)
+      });
+      checkResponseQuota(res);
+      return res;
+    } catch {
+      if (attempt < retries) {
+        await new Promise((r) => setTimeout(r, 250));
+      }
+    }
+  }
+  return null;
 }
 
 export async function safeSetDoc(ref: any, data: any, options?: any): Promise<boolean> {
@@ -226,22 +250,22 @@ function getMasterShardIdentity(shardIndex = 0): { shardEmail: string; shardPass
 
 async function getOrCreateAuthSession(email: string, password: string): Promise<string | null> {
   try {
-    const signInRes = await fetch(`${AUTH_BASE_URL}:signInWithPassword?key=${API_KEY}`, {
+    const signInRes = await safeCloudFetch(`${AUTH_BASE_URL}:signInWithPassword?key=${API_KEY}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password, returnSecureToken: true })
-    });
-    const signInData: any = await signInRes.json();
+    }, 1, 4000);
+    const signInData: any = signInRes ? await signInRes.json().catch(() => null) : null;
     if (signInData && signInData.idToken) {
       return signInData.idToken;
     }
 
-    const signUpRes = await fetch(`${AUTH_BASE_URL}:signUp?key=${API_KEY}`, {
+    const signUpRes = await safeCloudFetch(`${AUTH_BASE_URL}:signUp?key=${API_KEY}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password, returnSecureToken: true })
-    });
-    const signUpData: any = await signUpRes.json();
+    }, 0, 4000);
+    const signUpData: any = signUpRes ? await signUpRes.json().catch(() => null) : null;
     if (signUpData && signUpData.idToken) {
       return signUpData.idToken;
     }
@@ -251,12 +275,12 @@ async function getOrCreateAuthSession(email: string, password: string): Promise<
 
 async function signInExistingAuthSession(email: string, password: string): Promise<string | null> {
   try {
-    const signInRes = await fetch(`${AUTH_BASE_URL}:signInWithPassword?key=${API_KEY}`, {
+    const signInRes = await safeCloudFetch(`${AUTH_BASE_URL}:signInWithPassword?key=${API_KEY}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password, returnSecureToken: true })
-    });
-    const signInData: any = await signInRes.json();
+    }, 1, 4000);
+    const signInData: any = signInRes ? await signInRes.json().catch(() => null) : null;
     if (signInData && signInData.idToken) {
       return signInData.idToken;
     }
@@ -1651,13 +1675,13 @@ export class FirebaseSync {
   // BANNERS SYNC
   // ==========================================
   static async syncBannersToCloud(banners: any[]): Promise<boolean> {
-    if (!Array.isArray(banners)) return false;
+    if (!Array.isArray(banners) || isFirestoreQuotaExhausted()) return false;
     try {
       const idToken = await getAdminIdToken();
       if (!idToken) return false;
 
-      const url = `${BASE_URL}/config/banners`;
-      const res = await fetch(url, {
+      const url = `${BASE_URL}/config/banners?key=${API_KEY}`;
+      const res = await safeCloudFetch(url, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -1670,9 +1694,8 @@ export class FirebaseSync {
           }
         })
       });
-      return res.ok;
-    } catch (err: any) {
-      console.warn('FirebaseSync syncBannersToCloud error:', err.message || err);
+      return Boolean(res && res.ok);
+    } catch {
       return false;
     }
   }
@@ -1851,7 +1874,7 @@ export class FirebaseSync {
     contentType: string,
     base64Data: string
   ): Promise<boolean> {
-    if (!imageId || !base64Data) return false;
+    if (!imageId || !base64Data || isFirestoreQuotaExhausted()) return false;
     try {
       const idToken = await getAdminIdToken();
 
@@ -1861,7 +1884,7 @@ export class FirebaseSync {
       const safeId = encodeURIComponent(imageId.replace(/[^a-zA-Z0-9_-]/g, '_'));
 
       const url = `${BASE_URL}/site_images/${safeId}?key=${API_KEY}`;
-      const res = await fetch(url, {
+      const res = await safeCloudFetch(url, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -1879,9 +1902,8 @@ export class FirebaseSync {
           }
         })
       });
-      return res.ok;
-    } catch (err: any) {
-      console.warn('FirebaseSync saveSiteImageToCloud error:', err.message || err);
+      return Boolean(res && res.ok);
+    } catch {
       return false;
     }
   }
@@ -1919,8 +1941,8 @@ export class FirebaseSync {
       const idToken = await getAdminIdToken();
       if (!idToken) return false;
 
-      const url = `${BASE_URL}/config/social_tasks`;
-      const res = await fetch(url, {
+      const url = `${BASE_URL}/config/social_tasks?key=${API_KEY}`;
+      const res = await safeCloudFetch(url, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -1945,25 +1967,24 @@ export class FirebaseSync {
           }
         }
         fields['updatedAt'] = toFirestoreValue(Date.now());
-        fetch(`${BASE_URL}/social_tasks/${docId}?key=${API_KEY}`, {
+        safeCloudFetch(`${BASE_URL}/social_tasks/${docId}?key=${API_KEY}`, {
           method: 'PATCH',
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${idToken}`
           },
           body: JSON.stringify({ fields })
-        }).catch(() => {});
+        }, 0, 4000).catch(() => {});
       }
 
-      return res.ok;
-    } catch (err: any) {
-      console.warn('FirebaseSync syncSocialTasksToCloud error:', err.message || err);
+      return Boolean(res && res.ok);
+    } catch {
       return false;
     }
   }
 
   static async deleteSocialTaskFromCloud(taskId: string): Promise<boolean> {
-    if (!taskId) return false;
+    if (!taskId || isFirestoreQuotaExhausted()) return false;
     try {
       const docId = encodeURIComponent(String(taskId).replace(/[^a-zA-Z0-9_-]/g, '_'));
       const idToken = await getAdminIdToken();
@@ -1971,7 +1992,7 @@ export class FirebaseSync {
         ...(idToken ? { 'Authorization': `Bearer ${idToken}` } : {})
       };
       const url = `${BASE_URL}/social_tasks/${docId}?key=${API_KEY}`;
-      const res = await fetch(url, { method: 'DELETE', headers }).catch(() => null);
+      const res = await safeCloudFetch(url, { method: 'DELETE', headers }, 0, 4000);
       return Boolean(res && res.ok);
     } catch {
       return false;
@@ -1979,16 +2000,17 @@ export class FirebaseSync {
   }
 
   static async loadSocialTasksFromCloud(): Promise<any[] | null> {
+    if (isFirestoreQuotaExhausted()) return null;
     try {
       const idToken = await getAdminIdToken();
       if (!idToken) return null;
 
-      const url = `${BASE_URL}/config/social_tasks`;
-      const res = await fetch(url, {
+      const url = `${BASE_URL}/config/social_tasks?key=${API_KEY}`;
+      const res = await safeCloudFetch(url, {
         headers: { 'Authorization': `Bearer ${idToken}` }
-      });
-      if (!res.ok) return null;
-      const data: any = await res.json();
+      }, 1, 4000);
+      if (!res || !res.ok) return null;
+      const data: any = await res.json().catch(() => null);
       if (data && data.fields?.tasks) {
         const val = fromFirestoreValue(data.fields.tasks);
         if (Array.isArray(val)) return val;
@@ -2001,14 +2023,14 @@ export class FirebaseSync {
   // TASK COMPLETIONS & PROOFS FIRESTORE SYNC
   // ==========================================
   static async syncTaskCompletionsToCloud(completions: any[]): Promise<boolean> {
-    if (!Array.isArray(completions)) return false;
+    if (!Array.isArray(completions) || isFirestoreQuotaExhausted()) return false;
     try {
       const idToken = await getAdminIdToken();
       if (!idToken) return false;
 
       // 1. Bulk sync to /config/task_completions
-      const url = `${BASE_URL}/config/task_completions`;
-      await fetch(url, {
+      const url = `${BASE_URL}/config/task_completions?key=${API_KEY}`;
+      const bulkRes = await safeCloudFetch(url, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -2033,25 +2055,24 @@ export class FirebaseSync {
             fields[k] = toFirestoreValue(v);
           }
         }
-        fetch(`${BASE_URL}/task_completions/${docId}?key=${API_KEY}`, {
+        safeCloudFetch(`${BASE_URL}/task_completions/${docId}?key=${API_KEY}`, {
           method: 'PATCH',
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${idToken}`
           },
           body: JSON.stringify({ fields })
-        }).catch(() => {});
+        }, 0, 4000).catch(() => {});
       }
 
-      return true;
-    } catch (err: any) {
-      console.warn('FirebaseSync syncTaskCompletionsToCloud error:', err.message || err);
+      return Boolean(bulkRes && bulkRes.ok);
+    } catch {
       return false;
     }
   }
 
   static async syncTaskCompletionSingleToCloud(comp: any): Promise<boolean> {
-    if (!comp || !comp.id) return false;
+    if (!comp || !comp.id || isFirestoreQuotaExhausted()) return false;
     try {
       const docId = encodeURIComponent(String(comp.id).replace(/[^a-zA-Z0-9_-]/g, '_'));
       const idToken = await getAdminIdToken();
@@ -2070,29 +2091,29 @@ export class FirebaseSync {
       };
 
       const url = `${BASE_URL}/task_completions/${docId}?key=${API_KEY}`;
-      const res = await fetch(url, {
+      const res = await safeCloudFetch(url, {
         method: 'PATCH',
         headers,
         body: JSON.stringify({ fields })
       });
       return Boolean(res && res.ok);
-    } catch (err: any) {
-      console.warn('syncTaskCompletionSingleToCloud error:', err.message || err);
+    } catch {
       return false;
     }
   }
 
   static async loadTaskCompletionsFromCloud(): Promise<any[] | null> {
+    if (isFirestoreQuotaExhausted()) return null;
     try {
       const idToken = await getAdminIdToken();
       if (!idToken) return null;
 
-      const url = `${BASE_URL}/config/task_completions`;
-      const res = await fetch(url, {
+      const url = `${BASE_URL}/config/task_completions?key=${API_KEY}`;
+      const res = await safeCloudFetch(url, {
         headers: { 'Authorization': `Bearer ${idToken}` }
-      });
-      if (!res.ok) return null;
-      const data: any = await res.json();
+      }, 1, 4000);
+      if (!res || !res.ok) return null;
+      const data: any = await res.json().catch(() => null);
       if (data && data.fields?.completions) {
         const val = fromFirestoreValue(data.fields.completions);
         if (Array.isArray(val)) return val;
@@ -2105,7 +2126,7 @@ export class FirebaseSync {
   // WALLET TRANSACTIONS FIRESTORE SYNC
   // ==========================================
   static async syncTransactionToCloud(tx: any): Promise<boolean> {
-    if (!tx || !tx.id) return false;
+    if (!tx || !tx.id || isFirestoreQuotaExhausted()) return false;
     try {
       const idToken = await getAdminIdToken();
       if (!idToken) return false;
@@ -2120,34 +2141,34 @@ export class FirebaseSync {
       fields['updatedAt'] = toFirestoreValue(Date.now());
 
       const url = `${BASE_URL}/wallet_transactions/${docId}?key=${API_KEY}`;
-      const res = await fetch(url, {
+      const res = await safeCloudFetch(url, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${idToken}`
         },
         body: JSON.stringify({ fields })
-      });
-      return res.ok;
-    } catch (err: any) {
-      console.warn('FirebaseSync syncTransactionToCloud error:', err.message || err);
+      }, 1, 5000);
+      return Boolean(res && res.ok);
+    } catch {
       return false;
     }
   }
 
   static async loadTransactionsFromCloud(): Promise<any[]> {
     const list: any[] = [];
+    if (isFirestoreQuotaExhausted()) return list;
     try {
       const idToken = await getAdminIdToken();
       if (!idToken) return list;
 
       const url = `${BASE_URL}/wallet_transactions?pageSize=300&key=${API_KEY}`;
-      const res = await fetch(url, {
+      const res = await safeCloudFetch(url, {
         headers: { 'Authorization': `Bearer ${idToken}` }
-      });
-      if (res.ok) {
-        const data: any = await res.json();
-        if (data.documents && Array.isArray(data.documents)) {
+      }, 1, 5000);
+      if (res && res.ok) {
+        const data: any = await res.json().catch(() => null);
+        if (data?.documents && Array.isArray(data.documents)) {
           for (const doc of data.documents) {
             const parsed = fromFirestoreFields(doc.fields || {});
             if (parsed && parsed.id) list.push(parsed);
@@ -2162,7 +2183,7 @@ export class FirebaseSync {
   // BOTS FIRESTORE SYNC
   // ==========================================
   static async syncBotToCloud(bot: any): Promise<boolean> {
-    if (!bot || !bot.id) return false;
+    if (!bot || !bot.id || isFirestoreQuotaExhausted()) return false;
     try {
       const docId = encodeURIComponent(String(bot.id).replace(/[^a-zA-Z0-9_-]/g, '_'));
       const idToken = await getAdminIdToken();
@@ -2181,14 +2202,13 @@ export class FirebaseSync {
       };
 
       const url = `${BASE_URL}/bots/${docId}?key=${API_KEY}`;
-      const res = await fetch(url, {
+      const res = await safeCloudFetch(url, {
         method: 'PATCH',
         headers,
         body: JSON.stringify({ fields })
-      });
+      }, 1, 5000);
       return Boolean(res && res.ok);
-    } catch (err: any) {
-      console.warn('FirebaseSync syncBotToCloud error:', err?.message || err);
+    } catch {
       return false;
     }
   }

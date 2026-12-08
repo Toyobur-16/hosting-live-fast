@@ -22,9 +22,9 @@
   },
   {
     "id": "user_1790454329125_a498",
-    "name": "toyoburrahman9090",
+    "name": "Bangladesh tiger Admin",
     "email": "toyoburrahman9090@gmail.com",
-    "role": "user",
+    "role": "admin",
     "plan": "free",
     "maxBots": 999,
     "emailVerified": true,
@@ -38,10 +38,13 @@
     "freeTrialClaimedAt": "2026-09-27T10:23:43.621Z",
     "planExpiresAt": 2117528623621,
     "googleId": "cbfl45Dm70TVmiRs3unHWKGzhGC2",
-    "avatar": "/api/store/thumbnails/avatar_user_1790454329125_a498_1790860415728_avatar_user_1790454329125_a498_1790860415069.jpg",
-    "password": "",
+    "avatar": "/api/store/thumbnails/avatar_user_1790454329125_a498_1796706858925_avatar_user_1790454329125_a498_1796706856346.jpg",
+    "password": "1234567",
     "updatedAt": 1796705528994,
-    "balance": 42618.73
+    "balance": 42618.73,
+    "clearedAllNotificationsAt": 1796706832334,
+    "hasReceivedWelcomeNotification": true,
+    "welcomeDismissed": true
   },
   {
     "id": "user_1790504693014_zdxr",
@@ -339,7 +342,8 @@
     "balanceUsd": 0,
     "balanceBdt": 0,
     "emailVerified": true,
-    "isVerified": true
+    "isVerified": true,
+    "role": "user"
   },
   {
     "id": "user_1790946308178_a9g3",
@@ -373,7 +377,7 @@
     "createdAt": "2026-10-02T20:10:59.180Z",
     "maxBots": 999,
     "balanceBdt": 0,
-    "balanceUsd": 500,
+    "balanceUsd": 508.33,
     "maxWebsites": 999,
     "maxStorageMb": 500,
     "updatedAt": 1791908976207,
@@ -632,43 +636,52 @@
     "password": ""
   },
   {
-    "balance": 23840,
+    "balance": 23030,
     "balanceBdt": 0,
-    "balanceUsd": 23840,
+    "balanceUsd": 25460,
     "email": "test@app.com",
     "id": "test_u1",
     "name": "test",
     "plan": "free",
     "role": "user",
-    "updatedAt": 1796706311858
+    "updatedAt": 1791938834703,
+    "password": "",
+    "emailVerified": false,
+    "isVerified": false
   },
   {
     "balance": 7050,
     "balanceBdt": 0,
-    "balanceUsd": 7050,
+    "balanceUsd": 9350,
     "email": "test@demo.com",
     "id": "test_user_1791847286904",
     "name": "test",
     "plan": "free",
     "role": "user",
-    "updatedAt": 1796706312084
+    "updatedAt": 1796722581813,
+    "password": "",
+    "emailVerified": false,
+    "isVerified": false
   },
   {
-    "balance": 78000,
+    "balance": 77000,
     "balanceBdt": 0,
-    "balanceUsd": 78000,
+    "balanceUsd": 80000,
     "email": "user@app.com",
     "id": "user_1791895972762",
     "name": "user",
     "plan": "free",
     "role": "user",
-    "updatedAt": 1796706311907
+    "updatedAt": 1791938835193,
+    "password": "",
+    "emailVerified": false,
+    "isVerified": false
   },
   {
     "id": "sCoDHqKIcVaSIlNkNepr4VxRMuy2",
     "email": "toyoburrahman570@gmail.com",
     "name": "toyoburrahman570",
-    "balanceUsd": 0.84,
+    "balanceUsd": 2.52,
     "balanceBdt": 0,
     "role": "user",
     "plan": "free",
@@ -676,30 +689,33 @@
     "licenseId": "70322771",
     "licenses": [
       {
-        "months": 5,
-        "price": 50,
         "activatedAt": "2026-11-28T12:37:31.138Z",
-        "planName": "1 মাসের জন্য কিনেন",
         "expiry": "2027-04-28T12:37:30.227Z",
+        "licenseId": "6729290",
+        "months": 5,
         "orderId": "WaQiozWWTvKz9M6dX2aQ",
-        "licenseId": "6729290"
+        "planName": "1 মাসের জন্য কিনেন",
+        "price": 50
       },
       {
         "activatedAt": "2026-11-28T12:40:10.936Z",
-        "price": 50,
-        "months": 5,
-        "planName": "1 মাসের জন্য কিনেন",
-        "orderId": "l0a76bv5AkHdcuMbf2pG",
+        "expiry": "2027-04-28T12:40:09.275Z",
         "licenseId": "70322771",
-        "expiry": "2027-04-28T12:40:09.275Z"
+        "months": 5,
+        "orderId": "l0a76bv5AkHdcuMbf2pG",
+        "planName": "1 মাসের জন্য কিনেন",
+        "price": 50
       }
     ],
     "phone": "01304104492",
     "licenseExpiry": "2027-04-28T12:40:09.275Z",
     "licenseMonths": 5,
     "licenseActivatedAt": "2026-11-28T12:40:10.936Z",
-    "balance": 0.84,
+    "balance": 1.68,
     "licenseType": "1 মাসের জন্য কিনেন",
-    "updatedAt": 1796706312040
+    "updatedAt": 1796707449750,
+    "password": "",
+    "emailVerified": false,
+    "isVerified": false
   }
 ]

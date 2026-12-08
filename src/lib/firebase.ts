@@ -14,8 +14,10 @@ import {
 } from 'firebase/auth';
 import {
   getFirestore,
+  initializeFirestore,
   doc,
   getDoc,
+  getDocFromServer,
   setDoc as rawSetDoc,
   updateDoc as rawUpdateDoc,
   deleteDoc as rawDeleteDoc,
@@ -26,7 +28,8 @@ import {
   getDocs,
   query,
   orderBy,
-  limit
+  limit,
+  type Firestore
 } from 'firebase/firestore';
 
 import firebaseAppletConfig from '../../firebase-applet-config.json';
@@ -65,11 +68,88 @@ export const fallbackAuth = getAuth(fallbackApp);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
-// Initialize Firestore with specific database ID if configured
-export const defaultDb = getFirestore(app);
+// Initialize Firestore with long-polling in browser to prevent WebChannel 10s backend timeouts in iframes/proxies
+function createFirestoreInstance(databaseId?: string): Firestore {
+  const isBrowser = typeof window !== 'undefined';
+  const targetDbId = databaseId && databaseId !== '(default)' ? databaseId : undefined;
+  try {
+    if (isBrowser) {
+      const settings = { experimentalForceLongPolling: true };
+      return targetDbId
+        ? initializeFirestore(app, settings, targetDbId)
+        : initializeFirestore(app, settings);
+    }
+  } catch {
+    // Fallback if instance was already initialized (e.g., during HMR)
+  }
+  return targetDbId ? getFirestore(app, targetDbId) : getFirestore(app);
+}
+
+export const defaultDb = createFirestoreInstance();
 export const db = firebaseAppletConfig.firestoreDatabaseId && firebaseAppletConfig.firestoreDatabaseId !== '(default)'
-  ? getFirestore(app, firebaseAppletConfig.firestoreDatabaseId)
+  ? createFirestoreInstance(firebaseAppletConfig.firestoreDatabaseId)
   : defaultDb;
+
+export enum OperationType {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  LIST = 'list',
+  GET = 'get',
+  WRITE = 'write',
+}
+
+export interface FirestoreErrorInfo {
+  error: string;
+  operationType: OperationType;
+  path: string | null;
+  authInfo: {
+    userId?: string | null;
+    email?: string | null;
+    emailVerified?: boolean | null;
+    isAnonymous?: boolean | null;
+    tenantId?: string | null;
+    providerInfo?: {
+      providerId?: string | null;
+      email?: string | null;
+    }[];
+  };
+}
+
+export function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null): never {
+  const errInfo: FirestoreErrorInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: auth.currentUser?.uid,
+      email: auth.currentUser?.email,
+      emailVerified: auth.currentUser?.emailVerified,
+      isAnonymous: auth.currentUser?.isAnonymous,
+      tenantId: auth.currentUser?.tenantId,
+      providerInfo: auth.currentUser?.providerData?.map((provider) => ({
+        providerId: provider.providerId,
+        email: provider.email,
+      })) || [],
+    },
+    operationType,
+    path,
+  };
+  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  throw new Error(JSON.stringify(errInfo));
+}
+
+async function testConnection() {
+  try {
+    await getDocFromServer(doc(db, 'test', 'connection'));
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('the client is offline')) {
+      console.error('Please check your Firebase configuration.');
+    }
+  }
+}
+
+if (typeof window !== 'undefined') {
+  void testConnection();
+}
 
 // Quota exhaustion tracker across client app to prevent freezing and resource-exhausted spam
 let firestoreQuotaExhaustedUntil = 0;
