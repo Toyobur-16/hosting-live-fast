@@ -915,18 +915,18 @@ function runPipInstall(args: string, cwd?: string, timeout = 90000): void {
   }
 }
 
-// Lazy Python environment check (non-blocking at boot so HTTP port binds immediately on Render/Cloud Run)
+// Lazy lightweight Python environment check (avoids heavy C-extension OOM spikes on 512MB containers)
 let pythonDepsChecked = false;
 function ensurePythonBotDependencies() {
   if (pythonDepsChecked) return;
   pythonDepsChecked = true;
   exec('python3 --version', { timeout: 5000 }, (pyErr) => {
     if (pyErr) return;
-    exec('python3 -c "import httpx, pyotp, telebot, telegram, aiogram, requests"', { timeout: 8000 }, (err) => {
+    exec('python3 -c "import httpx, pyotp, telebot, telegram, requests"', { timeout: 8000 }, (err) => {
       if (err) {
         if (!ensurePipInstalled()) return;
-        console.log('Installing core Python bot dependencies (python-telegram-bot, pyTelegramBotAPI, httpx[http2], pyotp, requests)...');
-        exec('python3 -m pip install --break-system-packages --no-cache-dir "python-telegram-bot[all]" pyTelegramBotAPI "httpx[http2]" pyotp aiogram requests aiohttp pillow beautifulsoup4 pydantic pytz schedule', { timeout: 120000 }, (instErr) => {
+        console.log('Installing lightweight Python bot dependencies (python-telegram-bot, pyTelegramBotAPI, httpx, pyotp, requests)...');
+        exec('python3 -m pip install --break-system-packages --no-cache-dir --prefer-binary python-telegram-bot pyTelegramBotAPI httpx pyotp requests', { timeout: 120000 }, (instErr) => {
           if (!instErr) {
             console.log('✅ Core Python bot libraries ready!');
           } else {
@@ -949,8 +949,8 @@ function appendLog(botId: string, level: 'info' | 'warn' | 'error', message: str
     level,
     message
   });
-  if (logs.length > 800) {
-    logs.splice(0, logs.length - 800);
+  if (logs.length > 250) {
+    logs.splice(0, logs.length - 250);
   }
   // Also append to file in bot workspace
   try {
@@ -10595,8 +10595,6 @@ async function initSiteConfigSync() {
         if (!hasFiles) {
           console.log(`[Auto-Restore] Restoring files for bot "${b.name || b.id}" from Cloud Vault...`);
           await FirebaseSync.restoreBotWorkspaceFromCloud(b.id, botDir);
-        } else {
-          FirebaseSync.syncBotWorkspaceToCloud(b.id, botDir).catch(() => {});
         }
         if ((b.status === 'running' || b.autoRestart !== false) && !runningProcesses.has(b.id)) {
           setTimeout(() => {
@@ -10670,8 +10668,6 @@ async function initSiteConfigSync() {
         if (!hasFiles) {
           console.log(`[Auto-Restore] Restoring website files for "${site.name || site.id}" (${site.slug}) from Cloud Vault...`);
           await FirebaseSync.restoreWebsiteWorkspaceFromCloud(site.id, siteDir);
-        } else {
-          FirebaseSync.syncWebsiteWorkspaceToCloud(site.id, siteDir).catch(() => {});
         }
       }
       saveWebsites(allWebsites);
@@ -10733,7 +10729,7 @@ async function initSiteConfigSync() {
       HOSTED_BOTS_DIR
     );
 
-    // Continuous 10-Minute Cloud Vault Sync & Live Process Protection Watchdog
+    // Continuous 10-Minute Cloud Vault Sync & Live Process Protection Watchdog (sequential to avoid memory spikes)
     setInterval(async () => {
       try {
         const reg = getRegistry();
@@ -10741,7 +10737,7 @@ async function initSiteConfigSync() {
           if (!bot || !bot.id) continue;
           const botDir = path.join(HOSTED_BOTS_DIR, bot.dirName || bot.id);
           if (fs.existsSync(botDir) && fs.readdirSync(botDir).length > 0) {
-            FirebaseSync.syncBotWorkspaceToCloud(bot.id, botDir).catch(() => {});
+            await FirebaseSync.syncBotWorkspaceToCloud(bot.id, botDir).catch(() => {});
           }
           if ((bot.status === 'running' || bot.autoRestart !== false) && !runningProcesses.has(bot.id)) {
             console.log(`[Watchdog] Auto-restarting live bot: ${bot.name || bot.id}`);
@@ -10753,7 +10749,7 @@ async function initSiteConfigSync() {
           if (!site || !site.id) continue;
           const siteDir = getSiteDirectory(site.userId, site.id);
           if (fs.existsSync(siteDir) && fs.readdirSync(siteDir).length > 0) {
-            FirebaseSync.syncWebsiteWorkspaceToCloud(site.id, siteDir).catch(() => {});
+            await FirebaseSync.syncWebsiteWorkspaceToCloud(site.id, siteDir).catch(() => {});
           }
         }
       } catch (watchErr) {

@@ -1,43 +1,43 @@
 [
   {
+    "currency": "BDT",
+    "logoUrl": "/api/store/thumbnails/img_1791201695707_3473.jpg",
+    "subtitle": "Send Money",
+    "instructions": "বিকাশ পার্সোনাল নাম্বারে Send Money করুন। টাকা পাঠানো শেষে TrxID ও যে নাম্বার থেকে পাঠিয়েছেন তা নিচে লিখে কনফার্ম করুন।",
     "logoType": "bkash",
     "category": "mfs",
-    "subtitle": "Send Money",
-    "accountLabel": "বিকাশ পার্সোনাল নম্বর (Send Money):",
-    "logoUrl": "/api/store/thumbnails/img_1791201695707_3473.jpg",
-    "currency": "BDT",
-    "id": "bkash",
-    "name": "bKash",
-    "enabled": true,
     "accountValue": "01614572747",
-    "instructions": "বিকাশ পার্সোনাল নাম্বারে Send Money করুন। টাকা পাঠানো শেষে TrxID ও যে নাম্বার থেকে পাঠিয়েছেন তা নিচে লিখে কনফার্ম করুন।",
-    "rateToBdt": 120
+    "name": "bKash",
+    "id": "bkash",
+    "enabled": true,
+    "rateToBdt": 120,
+    "accountLabel": "বিকাশ পার্সোনাল নম্বর (Send Money):"
   },
   {
-    "instructions": "নগদ পার্সোনাল নাম্বারে Send Money করুন। টাকা পাঠানো শেষে TrxID ও যে নাম্বার থেকে পাঠিয়েছেন তা নিচে লিখে কনফার্ম করুন।",
+    "rateToBdt": 120,
+    "name": "Nagad",
     "enabled": true,
-    "accountValue": "01304104492",
+    "accountLabel": "নগদ পার্সোনাল নম্বর (Send Money):",
+    "logoUrl": "/api/store/thumbnails/img_1791201756633_3469.jpg",
+    "id": "nagad",
     "currency": "BDT",
     "subtitle": "Send Money",
-    "logoUrl": "/api/store/thumbnails/img_1791201756633_3469.jpg",
+    "instructions": "নগদ পার্সোনাল নাম্বারে Send Money করুন। টাকা পাঠানো শেষে TrxID ও যে নাম্বার থেকে পাঠিয়েছেন তা নিচে লিখে কনফার্ম করুন।",
     "logoType": "nagad",
     "category": "mfs",
-    "id": "nagad",
-    "accountLabel": "নগদ পার্সোনাল নম্বর (Send Money):",
-    "rateToBdt": 120,
-    "name": "Nagad"
+    "accountValue": "01304104492"
   },
   {
+    "currency": "USDT",
+    "id": "binance_pay",
     "name": "Binance Pay / UID",
     "accountLabel": "Binance Pay ID / UID:",
-    "logoUrl": "/api/store/thumbnails/img_1791201791357_3470.jpg",
-    "enabled": true,
-    "currency": "USDT",
-    "instructions": "Binance Pay ID / UID তে ডলার সেন্ড করুন (০% ফি ও তাৎক্ষণিক)। পেমেন্ট শেষ হলে Binance Order ID / Trx ID দিন।",
-    "accountValue": "922593999",
+    "subtitle": "BINANCE_PAY",
     "category": "crypto",
     "logoType": "binance",
-    "id": "binance_pay",
-    "subtitle": "BINANCE_PAY"
+    "accountValue": "922593999",
+    "instructions": "Binance Pay ID / UID তে ডলার সেন্ড করুন (০% ফি ও তাৎক্ষণিক)। পেমেন্ট শেষ হলে Binance Order ID / Trx ID দিন।",
+    "logoUrl": "/api/store/thumbnails/img_1791201791357_3470.jpg",
+    "enabled": true
   }
 ]

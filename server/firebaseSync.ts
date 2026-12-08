@@ -2267,6 +2267,8 @@ export class FirebaseSync {
             item.name === '__pycache__' ||
             item.name === '.git' ||
             item.name === '.venv' ||
+            item.name === '.backups' ||
+            item.name.startsWith('.bak_') ||
             item.name === 'node_modules' ||
             item.name === 'bot.log' ||
             item.name === '_archive.zip'
@@ -2277,6 +2279,8 @@ export class FirebaseSync {
             addDirRecursive(fullPath, zipSubDir ? `${zipSubDir}/${item.name}` : item.name);
           } else if (item.isFile()) {
             try {
+              const st = fs.statSync(fullPath);
+              if (st.size > 10 * 1024 * 1024) continue;
               const fileBuf = fs.readFileSync(fullPath);
               zip.addFile(zipSubDir ? `${zipSubDir}/${item.name}` : item.name, fileBuf);
               fileCount++;
@@ -2491,6 +2495,8 @@ export class FirebaseSync {
           if (
             item.name === '__pycache__' ||
             item.name === '.git' ||
+            item.name === '.backups' ||
+            item.name.startsWith('.bak_') ||
             item.name === 'node_modules' ||
             item.name === '.DS_Store' ||
             item.name === '_archive.zip'
@@ -2501,6 +2507,8 @@ export class FirebaseSync {
             addDirRecursive(fullPath, zipSubDir ? `${zipSubDir}/${item.name}` : item.name);
           } else if (item.isFile()) {
             try {
+              const st = fs.statSync(fullPath);
+              if (st.size > 10 * 1024 * 1024) continue;
               const fileBuf = fs.readFileSync(fullPath);
               zip.addFile(zipSubDir ? `${zipSubDir}/${item.name}` : item.name, fileBuf);
               fileCount++;

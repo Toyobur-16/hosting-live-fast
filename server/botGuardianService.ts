@@ -81,8 +81,8 @@ export function start24HourAiBotGuardian(
 
           backoff.lastAttempt = now;
           backoff.failCount++;
-          // Progressive backoff capped at 15s to keep bot 24/7 live
-          backoff.delayMs = Math.min(15000, backoff.delayMs + 3000);
+          // Progressive backoff up to 5 minutes on repeated crashes to prevent CPU/memory thrashing
+          backoff.delayMs = Math.min(300000, backoff.delayMs * 2);
           guardianBotBackoff.set(bot.id, backoff);
 
           totalAutoHeals++;
