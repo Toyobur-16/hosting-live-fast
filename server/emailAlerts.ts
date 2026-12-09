@@ -733,12 +733,11 @@ export function getStoredNotifications(): any[] {
 
 export function saveStoredNotifications(list: any[]) {
   try {
-    fs.writeFileSync(NOTIFICATIONS_FILE, JSON.stringify(list, null, 2), 'utf-8');
-    if (Array.isArray(list)) {
-      for (const n of list.slice(0, 50)) {
-        if (n && n.id) {
-          FirebaseSync.syncNotificationToCloud(n).catch(() => {});
-        }
+    const capped = Array.isArray(list) ? list.slice(0, 100) : [];
+    fs.writeFileSync(NOTIFICATIONS_FILE, JSON.stringify(capped, null, 2), 'utf-8');
+    for (const n of capped.slice(0, 25)) {
+      if (n && n.id) {
+        FirebaseSync.syncNotificationToCloud(n).catch(() => {});
       }
     }
   } catch (err) {
@@ -1058,7 +1057,7 @@ export function addBroadcastNotification(title: string, message: string, type = 
     read: false
   };
   list.unshift(newNotification);
-  if (list.length > 500) list.splice(500);
+  if (list.length > 100) list.splice(100);
   saveStoredNotifications(list);
   return newNotification;
 }

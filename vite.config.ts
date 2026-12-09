@@ -87,8 +87,11 @@ export default defineConfig(() => {
       },
     },
     build: {
+      sourcemap: false,
+      reportCompressedSize: false,
       chunkSizeWarningLimit: 2500,
       rollupOptions: {
+        maxParallelFileOps: 2,
         output: {
           manualChunks: {
             'vendor-react': ['react', 'react-dom'],

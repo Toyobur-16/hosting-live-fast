@@ -22,23 +22,7 @@ if (typeof (net as any).setDefaultAutoSelectFamily === 'function') {
   } catch (e) {}
 }
 
-import { initializeApp, getApps, getApp } from 'firebase/app';
-import {
-  getFirestore,
-  collection,
-  doc,
-  onSnapshot,
-  getDocs,
-  getDoc,
-  setDoc,
-  updateDoc,
-  setLogLevel,
-  Firestore
-} from 'firebase/firestore';
-
-try {
-  setLogLevel('error');
-} catch {}
+// Lightweight REST-only Firebase synchronization (no heavy @firebase/firestore or @grpc/grpc-js runtime overhead)
 
 let configProjectId = '';
 let configDbId = '';
@@ -65,29 +49,6 @@ const VAULT_SECRET = process.env.VERIFICATION_SECRET || 'hlf_email_verify_secret
 const BASE_URL = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/${FIRESTORE_DATABASE_ID}/documents`;
 const DEFAULT_DB_URL = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
 const AUTH_BASE_URL = 'https://identitytoolkit.googleapis.com/v1/accounts';
-
-let serverApp: any = null;
-try {
-  const serverFirebaseConfig = {
-    apiKey: API_KEY,
-    authDomain: `${PROJECT_ID}.firebaseapp.com`,
-    projectId: PROJECT_ID,
-    storageBucket: `${PROJECT_ID}.firebasestorage.app`
-  };
-  serverApp = !getApps().length
-    ? initializeApp(serverFirebaseConfig, 'server-firestore-sync')
-    : (getApps().find((a) => a.name === 'server-firestore-sync') || initializeApp(serverFirebaseConfig, 'server-firestore-sync'));
-} catch (e: any) {
-  try {
-    serverApp = getApp();
-  } catch {}
-}
-
-export const defaultFirestore: Firestore | null = serverApp ? getFirestore(serverApp) : null;
-export const namedFirestore: Firestore | null =
-  serverApp && FIRESTORE_DATABASE_ID && FIRESTORE_DATABASE_ID !== '(default)'
-    ? getFirestore(serverApp, FIRESTORE_DATABASE_ID)
-    : null;
 
 let firestoreQuotaExhaustedUntil = 0;
 
@@ -143,19 +104,18 @@ async function safeCloudFetch(url: string, init: RequestInit = {}, retries = 1, 
   return null;
 }
 
-export async function safeSetDoc(ref: any, data: any, options?: any): Promise<boolean> {
-  if (isFirestoreQuotaExhausted()) return false;
-  if (!ref || !ref.path || !data || typeof data !== 'object') return false;
+async function restPatchDoc(
+  dbBase: string,
+  collectionPath: string,
+  docId: string,
+  data: Record<string, any>,
+  merge = true
+): Promise<boolean> {
+  if (isFirestoreQuotaExhausted() || !dbBase || !collectionPath || !docId || !data || typeof data !== 'object') {
+    return false;
+  }
   try {
-    const isNamed = Boolean(namedFirestore && ref.firestore === namedFirestore);
-    const dbBase = isNamed ? BASE_URL : DEFAULT_DB_URL;
-    const encodedPath = String(ref.path)
-      .split('/')
-      .filter(Boolean)
-      .map((seg) => encodeURIComponent(seg))
-      .join('/');
-    if (!encodedPath) return false;
-
+    const cleanDocId = encodeURIComponent(String(docId));
     const fields: Record<string, any> = {};
     const fieldPaths: string[] = [];
     for (const [k, v] of Object.entries(data)) {
@@ -168,7 +128,7 @@ export async function safeSetDoc(ref: any, data: any, options?: any): Promise<bo
 
     const params = new URLSearchParams();
     if (API_KEY) params.set('key', API_KEY);
-    if (options?.merge) {
+    if (merge) {
       for (const fp of fieldPaths) {
         const safeFp = /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(fp) ? fp : `\`${fp.replace(/`/g, '')}\``;
         params.append('updateMask.fieldPaths', safeFp);
@@ -176,31 +136,59 @@ export async function safeSetDoc(ref: any, data: any, options?: any): Promise<bo
     }
 
     const idToken = await getAdminIdToken();
-    const res = await fetch(`${dbBase}/${encodedPath}?${params.toString()}`, {
+    const res = await safeCloudFetch(`${dbBase}/${collectionPath}/${cleanDocId}?${params.toString()}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
         ...(idToken ? { Authorization: `Bearer ${idToken}` } : {})
       },
-      body: JSON.stringify({ fields }),
-      signal: AbortSignal.timeout(4000)
-    }).catch(() => null);
-
-    checkResponseQuota(res);
+      body: JSON.stringify({ fields })
+    }, 0, 4000);
     return Boolean(res && res.ok);
-  } catch (err: any) {
-    const msg = String(err?.message || err?.code || err || '').toLowerCase();
-    if (
-      err?.code === 'resource-exhausted' ||
-      msg.includes('resource_exhausted') ||
-      msg.includes('resource-exhausted') ||
-      msg.includes('quota') ||
-      msg.includes('limit')
-    ) {
-      markFirestoreQuotaExhausted();
-    }
+  } catch {
     return false;
   }
+}
+
+async function restGetDoc(dbBase: string, collectionPath: string, docId: string): Promise<any | null> {
+  if (isFirestoreQuotaExhausted() || !dbBase || !collectionPath || !docId) return null;
+  try {
+    const idToken = await getAdminIdToken();
+    const cleanDocId = encodeURIComponent(String(docId));
+    const res = await safeCloudFetch(`${dbBase}/${collectionPath}/${cleanDocId}?key=${API_KEY}`, {
+      headers: idToken ? { Authorization: `Bearer ${idToken}` } : {}
+    }, 0, 4000);
+    if (!res || !res.ok) return null;
+    const data: any = await res.json().catch(() => null);
+    if (data?.fields) {
+      return fromFirestoreFields(data.fields);
+    }
+  } catch {}
+  return null;
+}
+
+async function restListCollection(dbBase: string, collectionPath: string, pageSize = 100): Promise<Array<{ id: string; data: any }>> {
+  const results: Array<{ id: string; data: any }> = [];
+  if (isFirestoreQuotaExhausted() || !dbBase || !collectionPath) return results;
+  try {
+    const idToken = await getAdminIdToken();
+    const res = await safeCloudFetch(`${dbBase}/${collectionPath}?key=${API_KEY}&pageSize=${pageSize}`, {
+      headers: idToken ? { Authorization: `Bearer ${idToken}` } : {}
+    }, 0, 5000);
+    if (!res || !res.ok) return results;
+    const payload: any = await res.json().catch(() => null);
+    if (payload && Array.isArray(payload.documents)) {
+      for (const item of payload.documents) {
+        if (item?.fields && item?.name) {
+          const docId = item.name.split('/').pop();
+          if (docId) {
+            results.push({ id: docId, data: fromFirestoreFields(item.fields) });
+          }
+        }
+      }
+    }
+  } catch {}
+  return results;
 }
 
 
@@ -488,39 +476,7 @@ export class FirebaseSync {
       };
       const defaultUserBodyStr = JSON.stringify({ fields: defaultUserFields });
 
-      if (defaultFirestore && !isFirestoreQuotaExhausted()) {
-        try {
-          const userDocIdClean = String(cleanUser.id);
-          safeSetDoc(doc(defaultFirestore, 'accounts', userDocIdClean), {
-            ...cleanUser,
-            balanceUsd: cleanUser.balanceUsd || 0,
-            balance: cleanUser.balanceUsd || 0,
-            updatedAt: Date.now()
-          }, { merge: true }).catch(() => {});
-
-          safeSetDoc(doc(defaultFirestore, 'users', userDocIdClean), {
-            email: cleanEmail,
-            balance: cleanUser.balanceUsd || 0,
-            balanceUsd: cleanUser.balanceUsd || 0,
-            name: cleanUser.name || cleanEmail.split('@')[0],
-            role: cleanUser.role || 'user',
-            plan: cleanUser.plan || 'free',
-            updatedAt: Date.now()
-          }, { merge: true }).catch(() => {});
-        } catch {}
-      }
-
-      if (namedFirestore && !isFirestoreQuotaExhausted()) {
-        try {
-          const userDocIdClean = String(cleanUser.id);
-          safeSetDoc(doc(namedFirestore, 'accounts', userDocIdClean), {
-            ...cleanUser,
-            balanceUsd: cleanUser.balanceUsd || 0,
-            balance: cleanUser.balanceUsd || 0,
-            updatedAt: Date.now()
-          }, { merge: true }).catch(() => {});
-        } catch {}
-      }
+      // Direct REST sync to default DB and named DB below (no redundant SDK writes)
 
       fetch(`${DEFAULT_DB_URL}/users/${userDocId}?key=${API_KEY}`, {
         method: 'PATCH',
@@ -954,29 +910,36 @@ export class FirebaseSync {
         console.log(`✅ Restored & synced ${finalAccounts.length} user accounts from Firebase Cloud Vault!`);
       }
 
-      // Push all accounts to Firebase Realtime Database
-      if (RTDB_URL) {
-        for (const acc of finalAccounts) {
-          if (!acc || !acc.email) continue;
+      // Only push accounts to RTDB/Master Shards that actually changed or were missing remotely
+      const remoteEmails = new Set(
+        remoteAccounts.map((r: any) => String(r?.email || '').trim().toLowerCase()).filter(Boolean)
+      );
+      const missingOrChanged = finalAccounts.filter(
+        (acc: any) => acc?.email && !remoteEmails.has(String(acc.email).trim().toLowerCase())
+      );
+
+      if (RTDB_URL && missingOrChanged.length > 0) {
+        for (const acc of missingOrChanged) {
           const uId = encodeURIComponent(String(acc.id).replace(/[^a-zA-Z0-9_-]/g, '_'));
           const eKey = `email_${acc.email.trim().toLowerCase().replace(/[^a-zA-Z0-9_-]/g, '_')}`;
-          fetch(`${RTDB_URL}/accounts/${uId}.json?key=${API_KEY}`, {
+          await safeCloudFetch(`${RTDB_URL}/accounts/${uId}.json?key=${API_KEY}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(acc)
-          }).catch(() => {});
-          fetch(`${RTDB_URL}/accounts_by_email/${eKey}.json?key=${API_KEY}`, {
+          }, 0, 3000);
+          await safeCloudFetch(`${RTDB_URL}/accounts_by_email/${eKey}.json?key=${API_KEY}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(acc)
-          }).catch(() => {});
+          }, 0, 3000);
         }
       }
 
-      // Master shard sync in gentle background timer so boot stays snappy
-      setTimeout(() => {
-        this.syncAllAccountsToMasterShards(finalAccounts).catch(() => {});
-      }, 5000);
+      if (hasChanges || missingOrChanged.length > 0) {
+        setTimeout(() => {
+          this.syncAllAccountsToMasterShards(finalAccounts).catch(() => {});
+        }, 5000);
+      }
     } catch (err: any) {
       console.warn('FirebaseSync initial sync warning:', err.message || err);
     }
@@ -1040,21 +1003,6 @@ export class FirebaseSync {
       const urlPlanDefault = `${defaultDbBaseUrl}/plan_requests/${docId}?key=${API_KEY}`;
       const urlPlanNamed = `${namedDbBaseUrl}/plan_requests/${docId}?key=${API_KEY}`;
 
-      if (defaultFirestore && !isFirestoreQuotaExhausted()) {
-        try {
-          const plainReq = { ...planReq, trxId: cleanTrx, transactionId: cleanTrx, updatedAt: Date.now() };
-          safeSetDoc(doc(defaultFirestore, 'deposits', String(planReq.id)), plainReq, { merge: true }).catch(() => {});
-          safeSetDoc(doc(defaultFirestore, 'plan_requests', String(planReq.id)), plainReq, { merge: true }).catch(() => {});
-        } catch {}
-      }
-      if (namedFirestore && !isFirestoreQuotaExhausted()) {
-        try {
-          const plainReq = { ...planReq, trxId: cleanTrx, transactionId: cleanTrx, updatedAt: Date.now() };
-          safeSetDoc(doc(namedFirestore, 'deposits', String(planReq.id)), plainReq, { merge: true }).catch(() => {});
-          safeSetDoc(doc(namedFirestore, 'plan_requests', String(planReq.id)), plainReq, { merge: true }).catch(() => {});
-        } catch {}
-      }
-
       if (isFirestoreQuotaExhausted()) return true;
 
       const patchReqs = [
@@ -1086,34 +1034,7 @@ export class FirebaseSync {
     const seenIds = new Set<string>();
 
     try {
-      if (defaultFirestore) {
-        try {
-          const [depSnap, planSnap] = await Promise.allSettled([
-            getDocs(collection(defaultFirestore, 'deposits')),
-            getDocs(collection(defaultFirestore, 'plan_requests'))
-          ]);
-          if (depSnap.status === 'fulfilled') {
-            depSnap.value.forEach((d) => {
-              const data = d.data();
-              if (data && d.id && !seenIds.has(d.id)) {
-                seenIds.add(d.id);
-                collected.push({ ...data, id: d.id });
-              }
-            });
-          }
-          if (planSnap.status === 'fulfilled') {
-            planSnap.value.forEach((d) => {
-              const data = d.data();
-              if (data && d.id && !seenIds.has(d.id)) {
-                seenIds.add(d.id);
-                collected.push({ ...data, id: d.id });
-              }
-            });
-          }
-        } catch {}
-      }
-
-      if (collected.length === 0) {
+      if (collected.length === 0 && !isFirestoreQuotaExhausted()) {
         const idToken = await getAdminIdToken();
         const headers: Record<string, string> = {
           'Content-Type': 'application/json',
@@ -1250,22 +1171,20 @@ export class FirebaseSync {
           const uid = String(parsed.userId || '').trim();
           let acc = accounts.find((a) => (uid && a.id === uid) || (email && a.email?.toLowerCase() === email));
 
-          // If user not in memory, try loading from Firestore
-          if (!acc && (email || uid)) {
+          // If user not in memory, try loading via lightweight Firestore REST
+          if (!acc && (email || uid) && !isFirestoreQuotaExhausted()) {
             try {
-              if (defaultFirestore) {
-                if (uid) {
-                  const uSnap = await getDoc(doc(defaultFirestore, 'accounts', uid));
-                  if (uSnap.exists()) acc = uSnap.data();
-                }
-                if (!acc && email) {
-                  const snapUsers = await getDocs(collection(defaultFirestore, 'users'));
-                  snapUsers.forEach((d) => {
-                    const u = d.data();
-                    if (u.email && u.email.toLowerCase() === email) {
-                      acc = { id: d.id, ...u };
-                    }
-                  });
+              if (uid) {
+                const remoteAcc = await restGetDoc(DEFAULT_DB_URL, 'accounts', uid);
+                if (remoteAcc) acc = remoteAcc;
+              }
+              if (!acc && email) {
+                const remoteUsers = await restListCollection(DEFAULT_DB_URL, 'users', 100);
+                for (const item of remoteUsers) {
+                  if (item.data?.email && String(item.data.email).trim().toLowerCase() === email) {
+                    acc = { id: item.id, ...item.data };
+                    break;
+                  }
                 }
               }
             } catch {}
@@ -1327,49 +1246,32 @@ export class FirebaseSync {
               acc.updatedAt = Date.now();
               saveAccountsFn(accounts);
 
-              // Update both accounts and users collections in (default) Firestore!
-              if (defaultFirestore && !isFirestoreQuotaExhausted()) {
-                try {
-                  const uId = acc.id;
-                  safeSetDoc(
-                    doc(defaultFirestore, 'accounts', uId),
-                    {
-                      ...acc,
-                      balanceUsd: acc.balanceUsd,
-                      balance: acc.balanceUsd,
-                      updatedAt: Date.now()
-                    },
-                    { merge: true }
-                  ).catch(() => {});
-                  safeSetDoc(
-                    doc(defaultFirestore, 'users', uId),
-                    {
-                      email: acc.email,
-                      balance: acc.balanceUsd,
-                      balanceUsd: acc.balanceUsd,
-                      name: acc.name,
-                      role: acc.role,
-                      plan: acc.plan,
-                      updatedAt: Date.now()
-                    },
-                    { merge: true }
-                  ).catch(() => {});
-                } catch {}
-              }
-
-              if (namedFirestore && !isFirestoreQuotaExhausted()) {
-                try {
-                  safeSetDoc(
-                    doc(namedFirestore, 'accounts', acc.id),
-                    {
-                      ...acc,
-                      balanceUsd: acc.balanceUsd,
-                      balance: acc.balanceUsd,
-                      updatedAt: Date.now()
-                    },
-                    { merge: true }
-                  ).catch(() => {});
-                } catch {}
+              // Update accounts and users collections via lightweight REST
+              if (!isFirestoreQuotaExhausted()) {
+                const uId = acc.id;
+                restPatchDoc(DEFAULT_DB_URL, 'accounts', uId, {
+                  ...acc,
+                  balanceUsd: acc.balanceUsd,
+                  balance: acc.balanceUsd,
+                  updatedAt: Date.now()
+                }).catch(() => {});
+                restPatchDoc(DEFAULT_DB_URL, 'users', uId, {
+                  email: acc.email,
+                  balance: acc.balanceUsd,
+                  balanceUsd: acc.balanceUsd,
+                  name: acc.name,
+                  role: acc.role,
+                  plan: acc.plan,
+                  updatedAt: Date.now()
+                }).catch(() => {});
+                if (BASE_URL !== DEFAULT_DB_URL) {
+                  restPatchDoc(BASE_URL, 'accounts', uId, {
+                    ...acc,
+                    balanceUsd: acc.balanceUsd,
+                    balance: acc.balanceUsd,
+                    updatedAt: Date.now()
+                  }).catch(() => {});
+                }
               }
 
               console.log(
@@ -1463,138 +1365,45 @@ export class FirebaseSync {
           localUser.updatedAt = Date.now();
           saveAccountsFn(accounts);
 
-          if (defaultFirestore && !isFirestoreQuotaExhausted()) {
-            safeSetDoc(
-              doc(defaultFirestore, 'accounts', localUser.id),
-              {
-                ...localUser,
-                balanceUsd: extBal,
-                balance: extBal,
-                updatedAt: Date.now()
-              },
-              { merge: true }
-            ).catch(() => {});
+          if (!isFirestoreQuotaExhausted()) {
+            restPatchDoc(DEFAULT_DB_URL, 'accounts', localUser.id, {
+              ...localUser,
+              balanceUsd: extBal,
+              balance: extBal,
+              updatedAt: Date.now()
+            }).catch(() => {});
           }
         }
       } catch {}
     };
 
-    // 1. Attach Real-Time Firestore SDK Listeners
-    if (defaultFirestore) {
-      try {
-        onSnapshot(
-          collection(defaultFirestore, 'deposits'),
-          (snap) => {
-            snap.docChanges().forEach((change) => {
-              if (change.type === 'added' || change.type === 'modified') {
-                processDepositDoc(change.doc.id, change.doc.data());
-              }
-            });
-          },
-          (err) => {
-            const msg = String(err?.message || '').toLowerCase();
-            if (msg.includes('quota') || msg.includes('resource-exhausted')) {
-              markFirestoreQuotaExhausted();
-            }
-          }
-        );
-
-        onSnapshot(
-          collection(defaultFirestore, 'plan_requests'),
-          (snap) => {
-            snap.docChanges().forEach((change) => {
-              if (change.type === 'added' || change.type === 'modified') {
-                processDepositDoc(change.doc.id, change.doc.data());
-              }
-            });
-          },
-          (err) => {
-            const msg = String(err?.message || '').toLowerCase();
-            if (msg.includes('quota') || msg.includes('resource-exhausted')) {
-              markFirestoreQuotaExhausted();
-            }
-          }
-        );
-
-        onSnapshot(
-          collection(defaultFirestore, 'users'),
-          (snap) => {
-            snap.docChanges().forEach((change) => {
-              if (change.type === 'added' || change.type === 'modified') {
-                processUserDoc(change.doc.id, change.doc.data());
-              }
-            });
-          },
-          (err) => {
-            const msg = String(err?.message || '').toLowerCase();
-            if (msg.includes('quota') || msg.includes('resource-exhausted')) {
-              markFirestoreQuotaExhausted();
-            }
-          }
-        );
-
-        console.log('✅ [FirebaseSync] Real-time onSnapshot listeners attached to (default) database (deposits, plan_requests, users)!');
-      } catch (err: any) {
-        console.warn('Error attaching Firestore onSnapshot listeners:', err?.message || err);
-      }
-    }
-
-    // 2. Comprehensive Scan Function (used on startup and as safety fallback)
+    // Lightweight Sequential REST Poller (avoids heavy @grpc/grpc-js listeners & 10s backend timeout warnings)
+    let isScanning = false;
     const scanAllDocs = async () => {
-      if (isFirestoreQuotaExhausted()) return;
+      if (isScanning || isFirestoreQuotaExhausted()) return;
+      isScanning = true;
       try {
-        if (defaultFirestore) {
-          const [depSnap, planSnap, usersSnap] = await Promise.allSettled([
-            getDocs(collection(defaultFirestore, 'deposits')),
-            getDocs(collection(defaultFirestore, 'plan_requests')),
-            getDocs(collection(defaultFirestore, 'users'))
-          ]);
-          if (depSnap.status === 'fulfilled') {
-            depSnap.value.forEach((d) => processDepositDoc(d.id, d.data()));
-          } else {
-            const rErr = (depSnap as PromiseRejectedResult).reason;
-            if (String(rErr?.message || '').toLowerCase().includes('quota')) markFirestoreQuotaExhausted();
-          }
-          if (planSnap.status === 'fulfilled') {
-            planSnap.value.forEach((d) => processDepositDoc(d.id, d.data()));
-          }
-          if (usersSnap.status === 'fulfilled') {
-            usersSnap.value.forEach((d) => processUserDoc(d.id, d.data()));
-          }
+        const deps = await restListCollection(DEFAULT_DB_URL, 'deposits', 100);
+        for (const d of deps) {
+          await processDepositDoc(d.id, d.data);
         }
-      } catch (e: any) {
-        if (String(e?.message || '').toLowerCase().includes('quota')) markFirestoreQuotaExhausted();
-        // Fallback to REST only if SDK fails and quota is not exhausted
-        if (!isFirestoreQuotaExhausted()) {
-          try {
-            const idToken = await getAdminIdToken();
-            const headers: Record<string, string> = {
-              'Content-Type': 'application/json',
-              ...(idToken ? { Authorization: `Bearer ${idToken}` } : {})
-            };
-            const res = await fetch(`${DEFAULT_DB_URL}/deposits?key=${API_KEY}&pageSize=100`, { headers, signal: AbortSignal.timeout(4000) }).catch(() => null);
-            checkResponseQuota(res);
-            if (res && res.ok) {
-              const data: any = await res.json().catch(() => null);
-              if (data && Array.isArray(data.documents)) {
-                for (const docItem of data.documents) {
-                  if (docItem?.fields) {
-                    const parsed = fromFirestoreFields(docItem.fields);
-                    const docId = docItem.name.split('/').pop();
-                    processDepositDoc(docId, parsed);
-                  }
-                }
-              }
-            }
-          } catch {}
+        const plans = await restListCollection(DEFAULT_DB_URL, 'plan_requests', 100);
+        for (const p of plans) {
+          await processDepositDoc(p.id, p.data);
         }
+        const users = await restListCollection(DEFAULT_DB_URL, 'users', 100);
+        for (const u of users) {
+          processUserDoc(u.id, u.data);
+        }
+      } catch {}
+      finally {
+        isScanning = false;
       }
     };
 
-    // Run immediate scan 500ms after boot
-    setTimeout(scanAllDocs, 500);
-    // Recurring safety fallback every 5 minutes (not 15 seconds) to strictly preserve Firestore quotas
-    setInterval(scanAllDocs, 5 * 60 * 1000);
+    // Initial REST sync 2s after boot, then periodic 2-minute sync
+    setTimeout(() => { scanAllDocs().catch(() => {}); }, 2000);
+    setInterval(() => { scanAllDocs().catch(() => {}); }, 2 * 60 * 1000);
   }
 
   // ==========================================
@@ -1603,14 +1412,8 @@ export class FirebaseSync {
   static async syncSiteSettingsToCloud(settings: any): Promise<boolean> {
     if (!settings) return false;
     try {
-      if (defaultFirestore && !isFirestoreQuotaExhausted()) {
-        safeSetDoc(doc(defaultFirestore, 'site_settings', 'general'), settings, { merge: true }).catch(() => {});
-      }
-      if (namedFirestore && !isFirestoreQuotaExhausted()) {
-        safeSetDoc(doc(namedFirestore, 'site_settings', 'general'), settings, { merge: true }).catch(() => {});
-      }
-
       if (isFirestoreQuotaExhausted()) return true;
+      restPatchDoc(DEFAULT_DB_URL, 'site_settings', 'general', { ...settings, updatedAt: Date.now() }).catch(() => {});
 
       const idToken = await getAdminIdToken();
 
@@ -1642,17 +1445,8 @@ export class FirebaseSync {
   static async loadSiteSettingsFromCloud(): Promise<any | null> {
     if (isFirestoreQuotaExhausted()) return null;
     try {
-      if (defaultFirestore) {
-        try {
-          const sSnap = await getDoc(doc(defaultFirestore, 'site_settings', 'general'));
-          if (sSnap.exists()) return sSnap.data();
-        } catch (e: any) {
-          if (String(e?.message || '').toLowerCase().includes('quota')) {
-            markFirestoreQuotaExhausted();
-            return null;
-          }
-        }
-      }
+      const defDoc = await restGetDoc(DEFAULT_DB_URL, 'site_settings', 'general');
+      if (defDoc) return defDoc;
 
       const idToken = await getAdminIdToken();
 

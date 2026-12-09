@@ -1,11 +1,10 @@
-import { GoogleGenAI } from '@google/genai';
+let aiInstance: any = null;
 
-let aiInstance: GoogleGenAI | null = null;
-
-function getGenAI(): GoogleGenAI | null {
+async function getGenAI(): Promise<any | null> {
   const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY || process.env.GOOGLE_API_KEY;
   if (!apiKey) return null;
   if (!aiInstance) {
+    const { GoogleGenAI } = await import('@google/genai');
     aiInstance = new GoogleGenAI({
       apiKey,
       httpOptions: {
@@ -139,7 +138,7 @@ export async function askAiSupport(
 
   // Check if we are in a brief quota cooldown window
   const canAttemptGemini = Date.now() > quotaExceededUntil;
-  const ai = canAttemptGemini ? getGenAI() : null;
+  const ai = canAttemptGemini ? await getGenAI() : null;
 
   // If Gemini client is available, generate smart real-time response
   if (ai) {

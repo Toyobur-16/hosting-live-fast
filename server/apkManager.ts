@@ -323,11 +323,14 @@ export function updateApkIconOnly(iconBuffer: Buffer, contentType = 'image/png')
 
   let sizeBytes = 5242880;
   try {
-    const newApkPath = generateDefaultApk(iconChanged);
-    const stats = fs.statSync(newApkPath);
-    sizeBytes = stats.size;
-    if (iconChanged) {
-      console.log(`✅ Android APK package re-generated with new APK icon (${stats.size} bytes)!`);
+    const apkPath = path.join(APK_DOWNLOAD_DIR, DEFAULT_APK_FILENAME);
+    if (fs.existsSync(apkPath)) {
+      const newApkPath = generateDefaultApk(iconChanged);
+      const stats = fs.statSync(newApkPath);
+      sizeBytes = stats.size;
+      if (iconChanged) {
+        console.log(`✅ Android APK package re-generated with new APK icon (${stats.size} bytes)!`);
+      }
     }
   } catch (err: any) {
     console.warn('generateDefaultApk notice:', err.message);

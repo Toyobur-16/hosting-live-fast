@@ -188,6 +188,17 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use('/APK_DOWNLOAD', (req, res, next) => {
+  if (req.path && req.path.toLowerCase().endsWith('.apk')) {
+    try {
+      ensureApkExists();
+    } catch (e) {
+      console.warn('On-demand ensureApkExists warning:', e);
+    }
+  }
+  next();
+});
+
 app.use(
   '/APK_DOWNLOAD',
   express.static(APK_DOWNLOAD_DIR, {
@@ -205,13 +216,6 @@ if (!fs.existsSync(APK_DOWNLOAD_DIR)) {
   try {
     fs.mkdirSync(APK_DOWNLOAD_DIR, { recursive: true });
   } catch {}
-}
-
-// Ensure 5.0 MB APK is ready on startup
-try {
-  ensureApkExists();
-} catch (e) {
-  console.warn('Initial ensureApkExists warning:', e);
 }
 
 // PWA Web App Manifest endpoint with exact Content-Type headers and fresh cache-busting version
@@ -419,11 +423,21 @@ app.get(['/deposit', '/deposit.html'], (req, res) => {
   res.status(404).send('Deposit page not found');
 });
 
-// App Download & APK Info endpoint
+// App Download & APK Info endpoint (lazy generation to keep startup RAM low)
 app.get('/api/app-download/info', (req, res) => {
   try {
-    const info = ensureApkExists();
-    return res.json(info);
+    const existingFiles = fs.existsSync(APK_DOWNLOAD_DIR)
+      ? fs.readdirSync(APK_DOWNLOAD_DIR).filter((f) => f.toLowerCase().endsWith('.apk'))
+      : [];
+    const fileName = existingFiles[0] || DEFAULT_APK_FILENAME;
+    const filePath = path.join(APK_DOWNLOAD_DIR, fileName);
+    const sizeBytes = fs.existsSync(filePath) ? fs.statSync(filePath).size : 5242880;
+    return res.json({
+      hasApk: true,
+      fileName,
+      sizeBytes,
+      downloadUrl: `/APK_DOWNLOAD/${encodeURIComponent(fileName)}`
+    });
   } catch (err: any) {
     return res.json({
       hasApk: true,

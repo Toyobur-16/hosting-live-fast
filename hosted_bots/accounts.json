@@ -17,15 +17,15 @@
     "avatar": "",
     "googleId": "",
     "createdAt": "2026-09-26T23:16:07.898Z",
-    "updatedAt": 1791897818021,
+    "updatedAt": 1796799295118,
     "balance": 0
   },
   {
     "id": "user_1790454329125_a498",
-    "name": "Bangladesh tiger Admin",
+    "name": "Toyobur Rahman",
     "email": "toyoburrahman9090@gmail.com",
     "role": "admin",
-    "plan": "free",
+    "plan": "1_year",
     "maxBots": 999,
     "emailVerified": true,
     "isVerified": true,
@@ -38,9 +38,9 @@
     "freeTrialClaimedAt": "2026-09-27T10:23:43.621Z",
     "planExpiresAt": 2117528623621,
     "googleId": "cbfl45Dm70TVmiRs3unHWKGzhGC2",
-    "avatar": "/api/store/thumbnails/avatar_user_1790454329125_a498_1796706858925_avatar_user_1790454329125_a498_1796706856346.jpg",
+    "avatar": "/api/store/thumbnails/avatar_user_1790454329125_a498_1790860415728_avatar_user_1790454329125_a498_1790860415069.jpg",
     "password": "1234567",
-    "updatedAt": 1796705528994,
+    "updatedAt": 1790971861280,
     "balance": 42618.73,
     "clearedAllNotificationsAt": 1796706832334,
     "hasReceivedWelcomeNotification": true,
@@ -67,7 +67,7 @@
     "hasClaimedFreeTrial": true,
     "hasClaimedFreePlan": true,
     "freeTrialClaimedAt": "2026-09-29T13:11:51.522Z",
-    "updatedAt": 1796705529005,
+    "updatedAt": 1790971861674,
     "balance": 1377
   },
   {
@@ -90,7 +90,7 @@
     "avatar": "",
     "googleId": "",
     "createdAt": "2026-09-27T10:31:00.123Z",
-    "updatedAt": 1796705519872,
+    "updatedAt": 1790971862229,
     "dismissedNotifications": [
       "test_notif_123"
     ],
@@ -114,7 +114,7 @@
     "avatar": "",
     "googleId": "",
     "createdAt": "2026-09-29T22:57:27.223Z",
-    "updatedAt": 1791897818025,
+    "updatedAt": 1790971862878,
     "balance": 0
   },
   {
@@ -155,7 +155,7 @@
     "avatar": "",
     "googleId": "",
     "createdAt": "2026-09-30T09:17:28.940Z",
-    "updatedAt": 1791897818121,
+    "updatedAt": 1796799154444,
     "balance": 0
   },
   {
@@ -175,7 +175,7 @@
     "avatar": "",
     "googleId": "",
     "createdAt": "2026-09-30T10:53:08.049Z",
-    "updatedAt": 1791897818121,
+    "updatedAt": 1796799264959,
     "balance": 0
   },
   {
@@ -279,7 +279,8 @@
     "balanceUsd": 0,
     "maxWebsites": 2,
     "maxStorageMb": 50,
-    "updatedAt": 1791883227467
+    "updatedAt": 1791883227467,
+    "balance": 0
   },
   {
     "id": "user_1790945888293_z8ta",
@@ -298,7 +299,8 @@
     "avatar": "",
     "googleId": "",
     "createdAt": "2026-10-02T12:58:08.293Z",
-    "updatedAt": 1791883227988
+    "updatedAt": 1791883227988,
+    "balance": 0
   },
   {
     "id": "user_1790945908265_prhpi",
@@ -315,7 +317,8 @@
     "balanceUsd": 0,
     "maxWebsites": 2,
     "maxStorageMb": 50,
-    "updatedAt": 1790971869464
+    "updatedAt": 1790971869464,
+    "balance": 0
   },
   {
     "id": "user_1790946309391_i50cb",
@@ -332,7 +335,8 @@
     "balanceUsd": 0,
     "maxWebsites": 2,
     "maxStorageMb": 50,
-    "updatedAt": 1790971869996
+    "updatedAt": 1790971869996,
+    "balance": 0
   },
   {
     "id": "user_1790976020096_br255",
@@ -343,7 +347,10 @@
     "balanceBdt": 0,
     "emailVerified": true,
     "isVerified": true,
-    "role": "user"
+    "role": "user",
+    "plan": "free",
+    "balance": 0,
+    "updatedAt": 1796799265155
   },
   {
     "id": "user_1790946308178_a9g3",
@@ -363,7 +370,8 @@
     "googleId": "",
     "createdAt": "2026-10-02T13:05:08.178Z",
     "updatedAt": 1791883229373,
-    "planExpiresAt": 1823419514611
+    "planExpiresAt": 1823419514611,
+    "balance": 0
   },
   {
     "id": "user_1790971859180_9cmau",
@@ -377,7 +385,7 @@
     "createdAt": "2026-10-02T20:10:59.180Z",
     "maxBots": 999,
     "balanceBdt": 0,
-    "balanceUsd": 541.65,
+    "balanceUsd": 549.98,
     "maxWebsites": 999,
     "maxStorageMb": 500,
     "updatedAt": 1791908976207,
@@ -405,7 +413,8 @@
     "updatedAt": 1791883230389,
     "hasClaimedFreeTrial": true,
     "hasClaimedFreePlan": true,
-    "freeTrialClaimedAt": "2026-10-02T21:28:42.543Z"
+    "freeTrialClaimedAt": "2026-10-02T21:28:42.543Z",
+    "balance": 475
   },
   {
     "id": "user_1790975825380_ql15",
@@ -424,7 +433,8 @@
     "avatar": "",
     "googleId": "",
     "createdAt": "2026-10-02T21:17:05.380Z",
-    "updatedAt": 1791883230901
+    "updatedAt": 1791883230901,
+    "balance": 0
   },
   {
     "id": "user_1790977406966_dr3p",
@@ -463,7 +473,8 @@
     "avatar": "",
     "googleId": "",
     "createdAt": "2026-10-03T11:31:53.148Z",
-    "updatedAt": 1791883231938
+    "updatedAt": 1791883231938,
+    "balance": 0
   },
   {
     "id": "user_1791189862436_1pkdz",
@@ -480,7 +491,8 @@
     "balanceBdt": 0,
     "balanceUsd": 0,
     "createdAt": "2026-10-05T08:44:22.436Z",
-    "updatedAt": 1791883232447
+    "updatedAt": 1791883232447,
+    "balance": 0
   },
   {
     "id": "user_1791717766299_ze6k",
@@ -521,7 +533,8 @@
     "balanceBdt": 0,
     "balanceUsd": 1.4,
     "createdAt": "2026-10-11T23:16:45.877Z",
-    "updatedAt": 1791883233030
+    "updatedAt": 1791883233030,
+    "balance": 1
   },
   {
     "id": "user_1790884246629_b07u",
@@ -540,7 +553,8 @@
     "googleId": "HaUuk4qxSXSD0wVrd7IFKArDnzj2",
     "createdAt": "2026-10-01T19:50:46.629Z",
     "updatedAt": 1791883233466,
-    "password": ""
+    "password": "",
+    "balance": 0
   },
   {
     "id": "user_1791932917583_3rs4e",
@@ -558,7 +572,9 @@
     "balanceBdt": 0,
     "balanceUsd": 0,
     "createdAt": "2026-10-13T23:08:37.583Z",
-    "hasReceivedWelcomeNotification": true
+    "hasReceivedWelcomeNotification": true,
+    "updatedAt": 1796799265355,
+    "balance": 0
   },
   {
     "id": "user_1791934350593_3xzzo",
@@ -576,7 +592,9 @@
     "balanceBdt": 0,
     "balanceUsd": 0,
     "createdAt": "2026-10-13T23:32:30.593Z",
-    "hasReceivedWelcomeNotification": true
+    "hasReceivedWelcomeNotification": true,
+    "updatedAt": 1796799265357,
+    "balance": 0
   },
   {
     "id": "user_1791934828513_ign55",
@@ -594,7 +612,9 @@
     "balanceBdt": 0,
     "balanceUsd": 0,
     "createdAt": "2026-10-13T23:40:28.513Z",
-    "hasReceivedWelcomeNotification": true
+    "hasReceivedWelcomeNotification": true,
+    "updatedAt": 1796799265358,
+    "balance": 0
   },
   {
     "id": "user_1791934907994_83k10",
@@ -612,7 +632,9 @@
     "balanceBdt": 0,
     "balanceUsd": 0,
     "createdAt": "2026-10-13T23:41:47.994Z",
-    "hasReceivedWelcomeNotification": true
+    "hasReceivedWelcomeNotification": true,
+    "updatedAt": 1796799265359,
+    "balance": 0
   },
   {
     "id": "guest_u13jt072l",
@@ -638,7 +660,7 @@
   {
     "balance": 23030,
     "balanceBdt": 0,
-    "balanceUsd": 28700,
+    "balanceUsd": 29510,
     "email": "test@app.com",
     "id": "test_u1",
     "name": "test",
@@ -652,21 +674,22 @@
   {
     "balance": 10500,
     "balanceBdt": 0,
-    "balanceUsd": 11850,
+    "balanceUsd": 11950,
     "email": "test@demo.com",
     "id": "test_user_1791847286904",
     "name": "test",
     "plan": "free",
     "role": "user",
-    "updatedAt": 1796725958639,
+    "updatedAt": 1796799592310,
     "password": "",
     "emailVerified": false,
-    "isVerified": false
+    "isVerified": false,
+    "lastDeposit": null
   },
   {
     "balance": 77000,
     "balanceBdt": 0,
-    "balanceUsd": 84000,
+    "balanceUsd": 85000,
     "email": "user@app.com",
     "id": "user_1791895972762",
     "name": "user",
@@ -681,7 +704,7 @@
     "id": "sCoDHqKIcVaSIlNkNepr4VxRMuy2",
     "email": "toyoburrahman570@gmail.com",
     "name": "toyoburrahman570",
-    "balanceUsd": 5.88,
+    "balanceUsd": 6.72,
     "balanceBdt": 0,
     "role": "user",
     "plan": "free",
